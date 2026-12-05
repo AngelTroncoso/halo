@@ -13,7 +13,9 @@ interface GltfSpartanProps {
 useGLTF.preload('/models/spartan.glb');
 
 export default function GltfSpartan({ animState, onFireComplete }: GltfSpartanProps) {
-  const { scene } = useGLTF('/models/spartan.glb');
+  const { scene: rawScene } = useGLTF('/models/spartan.glb');
+  // Clone to avoid mutating the shared useGLTF cache (required for React StrictMode)
+  const scene = useRef<THREE.Group>(rawScene.clone(true)).current;
   const groupRef = useRef<THREE.Group>(null);
   const fireProgressRef = useRef(0);
   const firedRef = useRef(false);
@@ -25,12 +27,11 @@ export default function GltfSpartan({ animState, onFireComplete }: GltfSpartanPr
     box.getSize(size);
     const center = new THREE.Vector3();
     box.getCenter(center);
-    const scale = 3 / size.y;
-    scene.scale.setScalar(scale);
-    // Re-compute after scale
+    const targetScale = 3 / (size.y || 1);
+    scene.scale.setScalar(targetScale);
+    // Re-compute after scale to place flush on ground
     const box2 = new THREE.Box3().setFromObject(scene);
-    const min2 = box2.min;
-    scene.position.set(-center.x * scale, -min2.y, -center.z * scale);
+    scene.position.set(-center.x * targetScale, -box2.min.y, -center.z * targetScale);
   }, [scene]);
 
   useFrame(({ clock }, delta) => {
