@@ -7,6 +7,42 @@ interface ModelSelectorProps {
   onChange: (ids: string[]) => void;
 }
 
+const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
+  {
+    label: '⚡ SPEED SQUAD',
+    ids: [
+      'openai/gpt-4o-mini',
+      'google/gemini-flash-1.5',
+      'meta-llama/llama-3.1-8b-instruct',
+    ],
+  },
+  {
+    label: '🧠 HEAVY REASONING',
+    ids: [
+      'anthropic/claude-3.5-sonnet',
+      'openai/gpt-4o',
+      'google/gemini-pro-1.5',
+    ],
+  },
+  {
+    label: '💰 LOW COST',
+    ids: [
+      'meta-llama/llama-3.1-8b-instruct',
+      'mistralai/mistral-7b-instruct',
+      'google/gemini-flash-1.5',
+    ],
+  },
+  {
+    label: '🏆 TOP FRONTIER',
+    ids: [
+      'anthropic/claude-3.5-sonnet',
+      'openai/gpt-4o',
+      'google/gemini-pro-1.5',
+      'meta-llama/llama-3.1-70b-instruct',
+    ],
+  },
+];
+
 export default function ModelSelector({ selected, onChange }: ModelSelectorProps) {
   const count = selected.length;
 
@@ -17,6 +53,11 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
       if (count >= 6) return;
       onChange([...selected, id]);
     }
+  }
+
+  function applyPreset(ids: string[]) {
+    // Respect 2–6 limit — presets are already within range
+    onChange(ids.slice(0, 6));
   }
 
   let countColor = 'text-red-500';
@@ -32,6 +73,29 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
         <span className={`font-mono text-sm ${countColor}`}>
           {count} / 6 UNITS SELECTED
         </span>
+      </div>
+
+      {/* Squad presets */}
+      <div>
+        <div className="font-mono text-xs mb-2" style={{ color: '#6b7280' }}>
+          SQUADRON PRESETS
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {SQUAD_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              onClick={() => applyPreset(preset.ids)}
+              className="text-left px-2 py-1.5 rounded border text-xs font-mono transition-all hover:opacity-80"
+              style={{
+                background: 'rgba(0,212,255,0.05)',
+                borderColor: '#1e3a5f',
+                color: 'var(--color-accent)',
+              }}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {count >= 6 && (

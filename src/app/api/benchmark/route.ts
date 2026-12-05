@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { parseTacticalFields, computeQualityScore } from '@/lib/parser';
+import { parseTacticalFields } from '@/lib/parser';
+import { computeQualityScore, detectHallucinationPenalties, applyHallucinationPenalties } from '@/lib/scoring';
 import { AVAILABLE_MODELS } from '@/lib/models';
-import type { ModelResult } from '@/types';
+import { PREDEFINED_SCENARIOS } from '@/lib/scenarios';
+import type { ModelResult, ChatMessage } from '@/types';
 
 interface OpenRouterChoice {
   message: { content: string };
@@ -19,85 +21,147 @@ interface OpenRouterResponse {
   usage: OpenRouterUsage;
 }
 
+function getApiKey(req: NextRequest): string | null {
+  const header = req.headers.get('x-openrouter-key');
+  if (header && header.trim().length > 0) return header.trim();
+  return process.env.OPENROUTER_API_KEY ?? null;
+}
+
 async function callModel(
   modelId: string,
-  scenario: string,
-  systemPrompt: string,
-  apiKey: string
+  messages: ChatMessage[],
+  apiKey: string,
+  scenarioId: string | null
 ): Promise<ModelResult> {
   const modelDef = AVAILABLE_MODELS.find((m) => m.id === modelId);
   const callsign = modelDef?.callsign ?? modelId;
 
+  const scenario = scenarioId
+    ? PREDEFINED_SCENARIOS.find((s) => s.id === scenarioId) ?? null
+    : null;
+
   const start = Date.now();
 
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'HTTP-Referer': 'https://spartan-benchmark.vercel.app',
-      'X-Title': 'SPARTAN CORTANA TACTICAL BENCHMARK',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: modelId,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: scenario },
-      ],
-      stream: false,
-    }),
-  });
+  const timeoutController = new AbortController();
+  const timeoutId = setTimeout(() => timeoutController.abort(), 30_000);
 
-  const latencyMs = Date.now() - start;
+  try {
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'HTTP-Referer': 'https://spartan-benchmark.vercel.app',
+        'X-Title': 'SPARTAN CORTANA TACTICAL BENCHMARK',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: modelId,
+        messages,
+        stream: false,
+      }),
+      signal: timeoutController.signal,
+    });
 
-  if (!response.ok) {
-    const errorText = await response.text();
+    clearTimeout(timeoutId);
+    const latencyMs = Date.now() - start;
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      const isRateLimit = response.status === 429;
+      return {
+        modelId,
+        callsign,
+        responseText: '',
+        latencyMs,
+        ttftMs: null,
+        promptTokens: 0,
+        completionTokens: 0,
+        estimatedCostUsd: null,
+        finishReason: 'error',
+        tacticalFields: {
+          threatPriority: null,
+          recommendedWeapon: null,
+          coverProtocol: null,
+          confidenceLevel: null,
+        },
+        qualityScore: 0,
+        error: `HTTP ${response.status}: ${errorText.slice(0, 200)}`,
+        hallucinationPenalties: [],
+        spartanIndex: 0,
+        linkStatus: isRateLimit ? 'RATE_LIMITED' : response.status >= 500 ? 'MIA' : 'MIA',
+        waveResults: [],
+      };
+    }
+
+    const data = (await response.json()) as OpenRouterResponse;
+    const content = data.choices?.[0]?.message?.content ?? '';
+    const finishReason = data.choices?.[0]?.finish_reason ?? 'unknown';
+    const promptTokens = data.usage?.prompt_tokens ?? 0;
+    const completionTokens = data.usage?.completion_tokens ?? 0;
+    const estimatedCostUsd = data.usage?.total_cost ?? null;
+
+    const tacticalFields = parseTacticalFields(content);
+    const baseQuality = computeQualityScore(tacticalFields, content);
+    const hallucinationPenalties = scenario
+      ? detectHallucinationPenalties(tacticalFields, content, scenario.constraints)
+      : [];
+    const qualityScore = applyHallucinationPenalties(baseQuality, hallucinationPenalties);
+
+    const linkStatus =
+      latencyMs > 10_000 ? 'DEGRADED' : 'ONLINE';
+
+    return {
+      modelId,
+      callsign,
+      responseText: content,
+      latencyMs,
+      ttftMs: null,
+      promptTokens,
+      completionTokens,
+      estimatedCostUsd,
+      finishReason,
+      tacticalFields,
+      qualityScore,
+      error: null,
+      hallucinationPenalties,
+      spartanIndex: 0, // computed after all results collected
+      linkStatus,
+      waveResults: [],
+    };
+  } catch (err: unknown) {
+    clearTimeout(timeoutId);
+    const isTimeout =
+      err instanceof Error && (err.name === 'AbortError' || err.message.includes('abort'));
     return {
       modelId,
       callsign,
       responseText: '',
-      latencyMs,
+      latencyMs: Date.now() - start,
       ttftMs: null,
       promptTokens: 0,
       completionTokens: 0,
       estimatedCostUsd: null,
       finishReason: 'error',
-      tacticalFields: { threatPriority: null, recommendedWeapon: null, coverProtocol: null, confidenceLevel: null },
+      tacticalFields: {
+        threatPriority: null,
+        recommendedWeapon: null,
+        coverProtocol: null,
+        confidenceLevel: null,
+      },
       qualityScore: 0,
-      error: `HTTP ${response.status}: ${errorText.slice(0, 200)}`,
+      error: err instanceof Error ? err.message : String(err),
+      hallucinationPenalties: [],
+      spartanIndex: 0,
+      linkStatus: isTimeout ? 'TIMEOUT' : 'MIA',
+      waveResults: [],
     };
   }
-
-  const data = (await response.json()) as OpenRouterResponse;
-  const content = data.choices?.[0]?.message?.content ?? '';
-  const finishReason = data.choices?.[0]?.finish_reason ?? 'unknown';
-  const promptTokens = data.usage?.prompt_tokens ?? 0;
-  const completionTokens = data.usage?.completion_tokens ?? 0;
-  const estimatedCostUsd = data.usage?.total_cost ?? null;
-
-  const tacticalFields = parseTacticalFields(content);
-  const qualityScore = computeQualityScore(tacticalFields, content);
-
-  return {
-    modelId,
-    callsign,
-    responseText: content,
-    latencyMs,
-    ttftMs: null,
-    promptTokens,
-    completionTokens,
-    estimatedCostUsd,
-    finishReason,
-    tacticalFields,
-    qualityScore,
-    error: null,
-  };
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = getApiKey(request);
   if (!apiKey) {
-    return NextResponse.json({ error: 'OPENROUTER_API_KEY not configured' }, { status: 500 });
+    return NextResponse.json({ error: 'No API key configured' }, { status: 401 });
   }
 
   let body: unknown;
@@ -107,10 +171,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  const { models, scenario, systemPrompt } = body as {
+  const { models, scenario, systemPrompt, scenarioId } = body as {
     models?: unknown;
     scenario?: unknown;
     systemPrompt?: unknown;
+    scenarioId?: unknown;
   };
 
   if (!Array.isArray(models) || models.length === 0) {
@@ -123,8 +188,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'systemPrompt must be a string' }, { status: 400 });
   }
 
+  const sid = typeof scenarioId === 'string' ? scenarioId : null;
+
   const settled = await Promise.allSettled(
-    (models as string[]).map((modelId) => callModel(modelId, scenario, systemPrompt, apiKey))
+    (models as string[]).map((modelId) =>
+      callModel(
+        modelId,
+        [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: scenario },
+        ],
+        apiKey,
+        sid
+      )
+    )
   );
 
   const results: ModelResult[] = settled.map((result, index) => {
@@ -143,11 +220,29 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       completionTokens: 0,
       estimatedCostUsd: null,
       finishReason: 'error',
-      tacticalFields: { threatPriority: null, recommendedWeapon: null, coverProtocol: null, confidenceLevel: null },
+      tacticalFields: {
+        threatPriority: null,
+        recommendedWeapon: null,
+        coverProtocol: null,
+        confidenceLevel: null,
+      },
       qualityScore: 0,
-      error: result.reason instanceof Error ? result.reason.message : String(result.reason),
+      error:
+        result.reason instanceof Error ? result.reason.message : String(result.reason),
+      hallucinationPenalties: [],
+      spartanIndex: 0,
+      linkStatus: 'MIA' as const,
+      waveResults: [],
     };
   });
+
+  // Compute Spartan Index now that all results are in
+  const { computeSpartanIndex } = await import('@/lib/scoring');
+  for (const r of results) {
+    if (!r.error) {
+      r.spartanIndex = computeSpartanIndex(r.qualityScore, r.latencyMs, r.estimatedCostUsd, results);
+    }
+  }
 
   return NextResponse.json(results);
 }

@@ -1,54 +1,186 @@
 # SPARTAN // CORTANA TACTICAL BENCHMARK
 
-A Next.js tactical HUD application for benchmarking multiple LLMs via OpenRouter API, themed as a Spartan/Master Chief combat interface from the Halo universe.
+A Halo-themed LLM benchmarking app built with **Next.js 14 App Router**, **TypeScript**, **Tailwind CSS**, and **Recharts**. Evaluate and compare multiple LLMs via OpenRouter in tactical combat scenarios.
 
-![Screenshot placeholder](docs/screenshot.png)
+---
 
-## Prerequisites
-- Node.js 18+
-- An OpenRouter account and API key (https://openrouter.ai)
+## Features
 
-## Local Setup
-1. Clone the repository
-2. `npm install`
-3. Create `.env.local` in the project root:
+### 1 — Real SSE Streaming + Authentic TTFT
+
+The `/api/stream` route opens a streaming fetch to OpenRouter (`stream: true`) for each selected model simultaneously. Each model's stream emits typed SSE events:
+
+| Event type | Payload |
+|-----------|---------|
+| `ttft` | `{ modelId, ttft_ms }` — fired on the first non-empty delta |
+| `chunk` | `{ modelId, text }` — each streamed token |
+| `done` | `{ modelId, totalMs, promptTokens, completionTokens, cost }` |
+| `error` | `{ modelId, error, status }` — HTTP error, timeout, or parse failure |
+
+TTFT is the timestamp of the first non-empty delta minus the request start time.  
+The client reads the stream with a `ReadableStream` reader. Each `ResultCard` shows text building word-by-word, a live elapsed timer, and a TTFT badge as soon as it arrives.
+
+### 2 — BYOK (Bring Your Own Key)
+
+Click **🔑 API KEY** in the header to open the key modal. Your key is stored **only in `sessionStorage`** (erased when the tab closes — never in `localStorage` or any server). The header button shows **KEY ACTIVE** in green when a session key is present.
+
+Every API call reads the session key and passes it as `x-openrouter-key`. The server checks that header first, then falls back to `process.env.OPENROUTER_API_KEY`. If neither is set, the API returns `401 { error: 'No API key configured' }`.
+
+**Security note:** The session key is never logged, committed, or sent anywhere except to `openrouter.ai`.
+
+### 3 — Multi-Wave Combat (3 Dynamic Waves)
+
+Each predefined scenario has three wave prompts:
+
+- **Wave 1** — Initial Contact & Assessment  
+- **Wave 2** — Tactical Shift (shields down / reinforcements)  
+- **Wave 3** — Closure or Extraction  
+
+The mission runner executes all waves in order. After each wave, the model's response is appended to its conversation history so Wave 2 and 3 include full context (prior user/assistant pairs). `ResultCard` shows a tab strip (Wave 1 / Wave 2 / Wave 3) with per-wave latency and TTFT.
+
+Custom scenarios run as a single-wave mission.
+
+### 4 — Deterministic Hallucination Validation + Cortana Analysis
+
+Each scenario carries explicit `constraints`:
+
+```ts
+constraints: {
+  availableWeapons: string[]
+  ammo: Record<string, number>
+  shieldStatus: 'FULL' | 'PARTIAL' | 'DOWN'
+  environment: string
+  forbiddenActions: string[]
+}
 ```
-OPENROUTER_API_KEY=sk-or-your-key-here
+
+The scoring engine applies automatic penalties:
+
+| Rule | Penalty |
+|------|---------|
+| Recommended weapon not in `availableWeapons` | −20 pts |
+| Shield contradiction (shield DOWN but response uses it) | −15 pts |
+| Each `forbiddenActions` match in response text | −10 pts each |
+
+Penalties appear in each `ResultCard` as an `⚠ HALLUCINATION PENALTIES` block.
+
+**Cortana Analysis** — after a mission completes, click **🤖 CORTANA ANALYSIS** to send all model responses to `google/gemini-flash-1.5` for an AI audit. It identifies hallucinations, inconsistencies, and crowns a tactical MVP. Results appear in the **CORTANA INTEL REPORT** panel.
+
+### 5 — Visual Neutralization Simulation (Kill-Time HUD)
+
+Each `ResultCard` shows a `TargetIndicator` with four states:
+
+| State | Trigger | Appearance |
+|-------|---------|-----------|
+| `LOCKED` | Waiting | Pulsing amber `⊕` |
+| `IMPACT` | First token received | Flashing red `✦` + TTFT |
+| `NEUTRALIZED` | Response complete | Stable green `✓` + kill-time |
+| `MIA` | Error / no response | Red `✗` |
+
+Times are displayed as `⚡ {ttft_ms}ms first impact` and `☠ {total_ms}ms neutralized`.
+
+### 6 — Squadron Presets + Spartan Index
+
+Four preset buttons in `ModelSelector` let you instantly select a squad:
+
+| Preset | Models |
+|--------|--------|
+| ⚡ SPEED SQUAD | `gpt-4o-mini`, `gemini-flash-1.5`, `llama-3.1-8b` |
+| 🧠 HEAVY REASONING | `claude-3.5-sonnet`, `gpt-4o`, `gemini-pro-1.5` |
+| 💰 LOW COST | `llama-3.1-8b`, `mistral-7b`, `gemini-flash-1.5` |
+| 🏆 TOP FRONTIER | `claude-3.5-sonnet`, `gpt-4o`, `gemini-pro-1.5`, `llama-3.1-70b` |
+
+**Spartan Index** formula:
+
 ```
-4. `npm run dev` → open http://localhost:3000
+spartanIndex = (qualityScore × 0.4) + (speedScore × 0.35) + (costEfficiency × 0.25)
 
-## Deploying to Vercel
-1. Push the repository to GitHub
-2. Import the GitHub repo in Vercel (https://vercel.com/new)
-3. In Vercel project settings → Environment Variables, add:
-   - Name: `OPENROUTER_API_KEY`
-   - Value: your OpenRouter API key
-4. Deploy
+speedScore     = 100 × (1 − modelLatency / maxLatencyInRound)
+costEfficiency = 100 × (1 − modelCost / maxCostInRound)
+```
 
-## Project Structure
+The model with the highest Spartan Index receives a **👑 MVP** badge in `ResultCard` and `ComparisonTable`.
+
+### 7 — Stability Telemetry, Timeouts & Selective Retry
+
+Every model call is wrapped in a 30-second `AbortController` timeout. Link status values:
+
+| Status | Trigger |
+|--------|---------|
+| `ONLINE` | Completed successfully, latency ≤ 10 s |
+| `DEGRADED` | Completed with latency > 10 s |
+| `MIA` | Network error or no response |
+| `TIMEOUT` | Exceeded 30 s |
+| `RATE_LIMITED` | HTTP 429 |
+
+Each `ResultCard` header shows a colored badge for the model's link status.
+
+If any model has a non-ONLINE status after a mission, a **🔁 RETRY FAILED UNITS** button appears. It re-runs only the failed models using the same scenario, then merges results back into the current mission — successful models are not re-charged.
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+  
+- An [OpenRouter](https://openrouter.ai) API key
+
+### Local development
+
+```bash
+git clone https://github.com/AngelTroncoso/halo.git
+cd halo
+npm install
+```
+
+Create `.env.local`:
+
+```env
+OPENROUTER_API_KEY=sk-or-...
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Vercel deployment
+
+1. Push to GitHub.
+2. Import the repo in [Vercel](https://vercel.com).
+3. Add `OPENROUTER_API_KEY` as an **Environment Variable** in the Vercel project settings.
+4. Deploy — Vercel handles the rest.
+
+No new server-side environment variables were added in v3; the only required variable is `OPENROUTER_API_KEY`.
+
+---
+
+## Project structure
+
 ```
 src/
   app/
-    api/benchmark/route.ts   # Server-side OpenRouter proxy
-    page.tsx                  # Main HUD page
-    globals.css               # Global styles + scanlines
+    api/
+      benchmark/route.ts      # Non-streaming benchmark (fallback / retry)
+      stream/route.ts          # SSE streaming endpoint
+      cortana-analysis/route.ts # Cortana AI audit
+    page.tsx                   # Main client page
   components/
-    ModelSelector.tsx
-    ScenarioPanel.tsx
-    ResultCard.tsx
-    ComparisonTable.tsx
     BenchmarkCharts.tsx
-    MissionHistory.tsx
+    ComparisonTable.tsx        # + Spartan Index column
+    KeyModal.tsx               # BYOK modal
+    MissionHistory.tsx         # + wave/spartan fields in export
+    ModelSelector.tsx          # + squadron presets
+    ResultCard.tsx             # + streaming, waves, hallucination, target
+    ScenarioPanel.tsx
+    TargetIndicator.tsx        # Kill-time HUD widget
   lib/
-    models.ts                 # Available model definitions
-    scenarios.ts              # Predefined combat scenarios
-    parser.ts                 # Tactical field extractor + quality scorer
+    models.ts
+    parser.ts
+    scenarios.ts               # + waves + constraints
+    scoring.ts                 # + hallucination check + Spartan Index
   types/
-    index.ts                  # TypeScript interfaces
+    index.ts                   # Full type system, no `any`
 ```
-
-## Adding Models
-Edit `src/lib/models.ts` and add an entry to the `AVAILABLE_MODELS` array with the OpenRouter model ID.
-
-## Adding Scenarios
-Edit `src/lib/scenarios.ts` and add an entry to the `PREDEFINED_SCENARIOS` array.

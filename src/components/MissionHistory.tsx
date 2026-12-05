@@ -31,20 +31,48 @@ export default function MissionHistory() {
 
   function exportCsv() {
     const rows: string[] = [
-      'timestamp,scenarioName,modelId,latencyMs,qualityScore,estimatedCostUsd',
+      'timestamp,scenarioName,modelId,callsign,waveIndex,latencyMs,ttftMs,qualityScore,spartanIndex,linkStatus,estimatedCostUsd,hallucinationPenalties',
     ];
     for (const run of history) {
       for (const result of run.results) {
-        rows.push(
-          [
-            run.timestamp,
-            `"${run.scenarioName.replace(/"/g, '""')}"`,
-            result.modelId,
-            result.latencyMs,
-            result.qualityScore,
-            result.estimatedCostUsd ?? '',
-          ].join(',')
-        );
+        if (result.waveResults && result.waveResults.length > 0) {
+          // Export per wave
+          for (const wave of result.waveResults) {
+            rows.push(
+              [
+                run.timestamp,
+                `"${run.scenarioName.replace(/"/g, '""')}"`,
+                result.modelId,
+                result.callsign,
+                wave.waveIndex + 1,
+                wave.latencyMs,
+                wave.ttftMs ?? '',
+                wave.qualityScore,
+                result.spartanIndex,
+                result.linkStatus ?? 'ONLINE',
+                wave.estimatedCostUsd ?? '',
+                wave.hallucinationPenalties.length,
+              ].join(',')
+            );
+          }
+        } else {
+          rows.push(
+            [
+              run.timestamp,
+              `"${run.scenarioName.replace(/"/g, '""')}"`,
+              result.modelId,
+              result.callsign,
+              1,
+              result.latencyMs,
+              result.ttftMs ?? '',
+              result.qualityScore,
+              result.spartanIndex,
+              result.linkStatus ?? 'ONLINE',
+              result.estimatedCostUsd ?? '',
+              result.hallucinationPenalties?.length ?? 0,
+            ].join(',')
+          );
+        }
       }
     }
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
@@ -79,21 +107,33 @@ export default function MissionHistory() {
         <button
           onClick={exportJson}
           className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
-          style={{ borderColor: 'var(--color-accent)', color: 'var(--color-accent)', background: 'rgba(0,212,255,0.08)' }}
+          style={{
+            borderColor: 'var(--color-accent)',
+            color: 'var(--color-accent)',
+            background: 'rgba(0,212,255,0.08)',
+          }}
         >
           EXPORT JSON
         </button>
         <button
           onClick={exportCsv}
           className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
-          style={{ borderColor: 'var(--color-accent-2)', color: 'var(--color-accent-2)', background: 'rgba(59,130,246,0.08)' }}
+          style={{
+            borderColor: 'var(--color-accent-2)',
+            color: 'var(--color-accent-2)',
+            background: 'rgba(59,130,246,0.08)',
+          }}
         >
           EXPORT CSV
         </button>
         <button
           onClick={clearHistory}
           className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
-          style={{ borderColor: 'var(--color-danger)', color: 'var(--color-danger)', background: 'rgba(239,68,68,0.08)' }}
+          style={{
+            borderColor: 'var(--color-danger)',
+            color: 'var(--color-danger)',
+            background: 'rgba(239,68,68,0.08)',
+          }}
         >
           CLEAR HISTORY
         </button>
@@ -104,9 +144,14 @@ export default function MissionHistory() {
           .slice()
           .reverse()
           .map((run) => {
-            const topScorer = run.results.reduce(
-              (best, r) => (r.qualityScore > (best?.qualityScore ?? -1) ? r : best),
-              run.results[0]
+            const topScorer =
+              run.results.length > 0
+                ? run.results.reduce((best, r) =>
+                    r.spartanIndex > (best?.spartanIndex ?? -1) ? r : best
+                  , run.results[0])
+                : null;
+            const hasWaves = run.results.some(
+              (r) => r.waveResults && r.waveResults.length > 1
             );
             return (
               <div
@@ -124,7 +169,15 @@ export default function MissionHistory() {
                 </div>
                 <div className="font-mono text-xs" style={{ color: '#9ca3af' }}>
                   {run.modelsUsed.length} units deployed
-                  {topScorer && ` · Top: ${topScorer.callsign} (${topScorer.qualityScore}pts)`}
+                  {hasWaves ? ' · 3-wave mission' : ''}
+                  {topScorer && (
+                    <>
+                      {' · MVP: '}
+                      <span style={{ color: '#a855f7' }}>
+                        {topScorer.callsign} (SI:{topScorer.spartanIndex})
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             );
