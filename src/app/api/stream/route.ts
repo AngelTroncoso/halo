@@ -60,6 +60,7 @@ async function streamModel(
         model: modelId,
         messages,
         stream: true,
+        stream_options: { include_usage: true },
       }),
       signal: controller.signal,
     });

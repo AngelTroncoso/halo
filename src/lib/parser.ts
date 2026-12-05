@@ -1,20 +1,33 @@
 import type { TacticalFields } from '@/types';
 
+// Strips markdown bold/italic markers and colons so labels like
+// **THREAT PRIORITY:** or *RECOMMENDED WEAPON/ACTION:* still match.
+function cleanLabel(text: string): string {
+  return text.replace(/\*+/g, '').replace(/_+/g, '');
+}
+
 export function parseTacticalFields(text: string): TacticalFields {
-  const threatMatch = text.match(/THREAT\s+PRIORITY[:\s]+(\d+(?:\.\d+)?)/i);
+  const clean = cleanLabel(text);
+
+  const threatMatch = clean.match(/THREAT\s+PRIORITY[:\s]+(\d+(?:\.\d+)?)/i);
   let threatPriority: number | null = null;
   if (threatMatch) {
     const val = parseFloat(threatMatch[1]);
     threatPriority = Math.min(10, Math.max(1, Math.round(val)));
   }
 
-  const weaponMatch = text.match(/RECOMMENDED\s+(?:WEAPON|ACTION)[:\s]+(.+)/i);
-  const recommendedWeapon: string | null = weaponMatch ? weaponMatch[1].trim() : null;
+  // Match "RECOMMENDED WEAPON/ACTION:" or "RECOMMENDED WEAPON:" or "RECOMMENDED ACTION:"
+  const weaponMatch = clean.match(/RECOMMENDED\s+(?:WEAPON(?:\s*\/\s*ACTION)?|ACTION)[:\s]+(.+)/i);
+  const recommendedWeapon: string | null = weaponMatch
+    ? weaponMatch[1].replace(/\*+/g, '').trim()
+    : null;
 
-  const coverMatch = text.match(/COVER\s+PROTOCOL[:\s]+(.+)/i);
-  const coverProtocol: string | null = coverMatch ? coverMatch[1].trim() : null;
+  const coverMatch = clean.match(/COVER\s+PROTOCOL[:\s]+(.+)/i);
+  const coverProtocol: string | null = coverMatch
+    ? coverMatch[1].replace(/\*+/g, '').trim()
+    : null;
 
-  const confidenceMatch = text.match(/CONFIDENCE\s+LEVEL[:\s]+(\d+(?:\.\d+)?)\s*%?/i);
+  const confidenceMatch = clean.match(/CONFIDENCE\s+LEVEL[:\s]+(\d+(?:\.\d+)?)\s*%?/i);
   let confidenceLevel: number | null = null;
   if (confidenceMatch) {
     const val = parseFloat(confidenceMatch[1]);
