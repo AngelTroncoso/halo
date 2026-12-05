@@ -13,6 +13,9 @@ import SpartanClassSelector from '@/components/SpartanClassSelector';
 import { SPARTAN_CLASSES, type SpartanClass } from '@/lib/spartanClasses';
 import dynamic from 'next/dynamic';
 import OnboardingTour from '@/components/OnboardingTour';
+import HeroSection from '@/components/HeroSection';
+import FeatureCards from '@/components/FeatureCards';
+import Footer from '@/components/Footer';
 const HolomesaView = dynamic(
   () => import('@/components/holomesa/HolomesaView'),
   { ssr: false, loading: () => null }
@@ -93,6 +96,8 @@ export default function Home() {
   const [spartanClass, setSpartanClass] = useState<SpartanClass['id']>('spartan-ii');
 
   const startTimesRef = useRef<Record<string, number>>({});
+  const mainRef = useRef<HTMLDivElement>(null);
+  const arena3DRef = useRef<HTMLDivElement>(null);
 
   const hasFailedModels =
     currentRun !== null &&
@@ -571,40 +576,76 @@ export default function Home() {
   // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
+    <>
+      <HeroSection
+        onScrollToApp={() => mainRef.current?.scrollIntoView({ behavior: 'smooth' })}
+        onScrollTo3D={() => arena3DRef.current?.scrollIntoView({ behavior: 'smooth' })}
+      />
+      <FeatureCards />
+      <div ref={mainRef}>
     <div className="min-h-screen relative" style={{ background: 'var(--color-bg)' }}>
       <div className="scanlines pointer-events-none" />
 
       {/* ═══ Header ═══ */}
       <header
         className="border-b px-6 py-4"
-        style={{ borderColor: '#1e3a5f', background: 'var(--color-surface)' }}
+        style={{
+          borderColor: '#1e3a5f',
+          background: 'linear-gradient(180deg, #0a1628 0%, #070d1a 100%)',
+          borderBottom: '1px solid #00d4ff22',
+        }}
       >
         <div className="max-w-7xl mx-auto space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h1
-                className="font-mono font-bold tracking-widest"
-                style={{
-                  color: 'var(--color-accent)',
-                  fontSize: 'clamp(0.9rem, 2.5vw, 1.4rem)',
-                  textShadow: '0 0 20px rgba(0,212,255,0.6), 0 0 40px rgba(0,212,255,0.3)',
-                  animation: 'hud-flicker 8s infinite',
-                }}
+            <div className="flex items-start gap-3">
+              {/* Tiny helmet SVG */}
+              <svg
+                viewBox="0 0 200 240"
+                width="32"
+                height="38"
+                xmlns="http://www.w3.org/2000/svg"
+                style={{ filter: 'drop-shadow(0 0 6px #00d4ff66)', flexShrink: 0, marginTop: '2px' }}
+                aria-hidden="true"
               >
-                SPARTAN // CORTANA TACTICAL BENCHMARK
-              </h1>
-              {/* Cyan gradient underline */}
-              <div
-                style={{
-                  height: '1px',
-                  background: 'linear-gradient(90deg, transparent 0%, #00d4ff 40%, #00d4ff 60%, transparent 100%)',
-                  marginTop: '3px',
-                  opacity: 0.5,
-                }}
-              />
-              <p className="font-mono text-xs mt-1" style={{ color: '#6b7280' }}>
-                CORTANA AI TACTICAL INTERFACE v3.0
-              </p>
+                <defs>
+                  <linearGradient id="hdr-body" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#2a4a1a" />
+                    <stop offset="100%" stopColor="#0d1a08" />
+                  </linearGradient>
+                  <linearGradient id="hdr-visor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ff8c00" />
+                    <stop offset="100%" stopColor="#ffd700" />
+                  </linearGradient>
+                </defs>
+                <path d="M100 8 C60 8, 28 32, 24 72 L20 148 C20 168, 32 184, 52 192 L60 220 L140 220 L148 192 C168 184, 180 168, 180 148 L176 72 C172 32, 140 8, 100 8 Z" fill="url(#hdr-body)" stroke="#00d4ff" strokeWidth="2" />
+                <path d="M100 8 L100 90" stroke="#00d4ff" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+                <path d="M56 72 C56 64, 62 58, 72 56 L128 56 C138 56, 144 62, 144 72 L142 100 C142 108, 136 114, 126 116 L74 116 C64 116, 58 110, 58 100 Z" fill="url(#hdr-visor)" opacity="0.95" />
+              </svg>
+              <div>
+                <h1
+                  className="font-mono font-bold tracking-widest"
+                  style={{
+                    color: 'var(--color-accent)',
+                    fontSize: 'clamp(0.9rem, 2vw, 1.3rem)',
+                    textShadow: '0 0 20px rgba(0,212,255,0.6), 0 0 40px rgba(0,212,255,0.3)',
+                    animation: 'hud-flicker 8s infinite',
+                  }}
+                >
+                  SPARTAN // CORTANA TACTICAL BENCHMARK
+                </h1>
+                {/* Cyan gradient underline */}
+                <div
+                  style={{
+                    height: '1px',
+                    background: 'linear-gradient(90deg, transparent 0%, #00d4ff 40%, #00d4ff 60%, transparent 100%)',
+                    marginTop: '3px',
+                    opacity: 0.5,
+                  }}
+                />
+                <p className="font-mono text-xs mt-1" style={{ color: '#6b7280', fontStyle: 'italic' }}>
+                  El Benchmark Táctico para IAs en el Universo Halo
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
               {/* Status dot with double-ring pulse */}
@@ -687,7 +728,7 @@ export default function Home() {
           {/* Telemetry bar */}
           <div
             className="flex items-center gap-4 font-mono text-xs flex-wrap"
-            style={{ color: '#6b7280', animation: 'data-scroll 4s ease-in-out infinite' }}
+            style={{ color: '#6b7280', animation: 'data-scroll 4s ease-in-out infinite', fontFamily: 'var(--font-geist-mono)' }}
           >
             <span style={{ color: '#4ade80' }}>[AI UPLINK: ACTIVE]</span>
             <span>|</span>
@@ -711,6 +752,8 @@ export default function Home() {
           </div>
         </div>
       </header>
+
+      <hr className="spartan-divider" style={{ margin: '0' }} />
 
       {/* ═══ Main Dashboard ═══ */}
       <main className="max-w-7xl mx-auto px-6 py-6">
@@ -790,6 +833,7 @@ export default function Home() {
 
           {/* Right column */}
           <div>
+            <hr className="spartan-divider lg:hidden" />
             {isLoading && (
               <div
                 className="rounded border p-8 flex flex-col items-center justify-center gap-4"
@@ -1080,6 +1124,7 @@ export default function Home() {
       </main>
 
       {/* ═══ 3D COMBAT SIM — always visible below dashboard ═══ */}
+      <div ref={arena3DRef}>
       <section style={{ background: 'var(--color-bg)', borderTop: '1px solid #00d4ff33' }}>
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between mb-3">
@@ -1103,6 +1148,7 @@ export default function Home() {
           />
         </div>
       </section>
+      </div>{/* end arena3DRef */}
 
       {/* History Modal */}
       {showLeaderboard && (
@@ -1179,5 +1225,8 @@ export default function Home() {
         }
       `}</style>
     </div>
+      </div>{/* end mainRef wrapper */}
+      <Footer />
+    </>
   );
 }
