@@ -27,7 +27,7 @@ const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
   {
     label: '💰 LOW COST',
     ids: [
-      'google/gemma-4-31b-it:free',
+      'nvidia/nemotron-3-ultra-550b-a55b:free',
       'meta-llama/llama-3.1-8b-instruct',
       'mistralai/mistral-nemo',
     ],

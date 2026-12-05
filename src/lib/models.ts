@@ -11,7 +11,8 @@ export const AVAILABLE_MODELS: Model[] = [
   { id: 'google/gemini-2.5-pro-preview', callsign: 'SENTINEL-PRO',   provider: 'Google' },
   { id: 'google/gemini-2.5-flash',     callsign: 'SENTINEL-FLASH',   provider: 'Google' },
   { id: 'google/gemma-4-31b-it',       callsign: 'SENTINEL-GEMMA',   provider: 'Google' },
-  { id: 'google/gemma-4-31b-it:free',  callsign: 'SENTINEL-FREE',    provider: 'Google' },
+  { id: 'google/gemma-4-31b-it:free',          callsign: 'SENTINEL-FREE',    provider: 'Google' },
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', callsign: 'NEMOTRON-FREE',  provider: 'NVIDIA' },
   // Meta
   { id: 'meta-llama/llama-3.3-70b-instruct', callsign: 'GHOST-70B',  provider: 'Meta' },
   { id: 'meta-llama/llama-3.1-8b-instruct',  callsign: 'GHOST-8B',   provider: 'Meta' },
