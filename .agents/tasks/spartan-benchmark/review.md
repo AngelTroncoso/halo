@@ -1,106 +1,66 @@
-# SPARTAN // CORTANA TACTICAL BENCHMARK — Code Review
-
-## Evidence Summary
-
-### Build
-Commit `cc77e44` message records `npm run build` passed with 0 TypeScript/ESLint errors. The `.next/` output directory is present with a valid `BUILD_ID`, compiled server chunks under `.next/server/app/api/benchmark/`, and compiled static chunks. The build is real.
-
-### Required Files — All Present
-| Required path | Present |
-|---|---|
-| `src/app/api/benchmark/route.ts` | ✅ |
-| `src/types/index.ts` | ✅ |
-| `src/lib/models.ts` | ✅ |
-| `src/lib/scenarios.ts` | ✅ |
-| `src/lib/parser.ts` | ✅ |
-| `src/components/ModelSelector.tsx` | ✅ |
-| `src/components/ScenarioPanel.tsx` | ✅ |
-| `src/components/ResultCard.tsx` | ✅ |
-| `src/components/ComparisonTable.tsx` | ✅ |
-| `src/components/BenchmarkCharts.tsx` | ✅ |
-| `src/components/MissionHistory.tsx` | ✅ |
-| `src/app/page.tsx` | ✅ |
-| `src/app/globals.css` | ✅ |
-| `README.md` | ✅ |
+# Review — Spartan Benchmark: Tasks A & B
+**Base commit:** 9604d3c  
+**Head commit:** 61b4145  
+**Reviewer pass:** 1 (initial)
 
 ---
 
-## Requirement-by-Requirement Findings
+## Verification Evidence
 
-### Req 1 — API Route (`src/app/api/benchmark/route.ts`)
-- Route is a pure server module. No `'use client'` directive. No client-only imports.
-- Reads `process.env.OPENROUTER_API_KEY` server-side and returns HTTP 500 if absent.
-- Calls OpenRouter at `https://openrouter.ai/api/v1/chat/completions`.
-- Runs all models in parallel with `Promise.allSettled`.
-- Returns `ModelResult[]` (confirmed by built server chunk which shows the full logic inlined correctly).
-- Input validation guards `models`, `scenario`, and `systemPrompt`.
-- **PASS**
+### Task A — HolomesaView always visible below dashboard
 
-### Req 2 — TypeScript Types (`src/types/index.ts`)
-All five required interfaces are present: `Model`, `Scenario`, `TacticalFields`, `ModelResult`, `BenchmarkRun`. All fields typed; no untyped members.
-- **PASS**
+| Requirement | Evidence | Result |
+|---|---|---|
+| Remove `HolomesaToggle` import and usage | `Select-String` on page.tsx returns 0 matches for `HolomesaToggle` | ✓ |
+| Remove `show3D` / `setShow3D` state | `Select-String` returns 0 matches for `show3D` / `setShow3D` | ✓ |
+| Keep `holomesaModelId` / `setHolomesaModelId` | Found at line 65 (declaration) and lines 958–959 (usage) | ✓ |
+| Dashboard JSX components in `<main>` untouched | `ModelSelector` (667), `ScenarioPanel` (674), `ResultCard` (837), `ComparisonTable` (871), `BenchmarkCharts` (884), CortanaAnalysis (899/911/924) all present in `<main>` | ✓ |
+| New `<section>` after `</main>` | Found at page.tsx line 942 | ✓ |
+| `HolomesaView` always rendered with required props | `missionActive`, `currentWave`, `waveComplete`, `modelResults`, `selectedModelId`, `onModelSelect` all present at lines 946–959 | ✓ |
+| Controls bar below canvas (not overlapping) | In HolomesaView.tsx the controls `<div>` is a sibling after the canvas wrapper `<div>`, not positioned absolutely inside it | ✓ |
+| Canvas height `min(70vh, 680px)` | HolomesaView.tsx: `style={{ height: 'min(70vh, 680px)' }}` on the canvas wrapper | ✓ |
 
-### Req 3 — `src/lib/models.ts` with 14 entries
-Exactly 14 `AVAILABLE_MODELS` entries with valid OpenRouter model ID strings, callsigns, and providers. Each entry conforms to the `Model` type.
-- **PASS**
+### Task B — HUD visual redesign
 
-### Req 4 — `src/lib/scenarios.ts` with 4 scenarios
-Exactly 4 `PREDEFINED_SCENARIOS` entries covering: corridor ambush, perimeter defense, extraction under fire, and covenant command infiltration. Each has `id`, `name`, `description`, and a detailed `prompt` asking for all four required tactical fields.
-- **PASS**
+| Requirement | Evidence | Result |
+|---|---|---|
+| `globals.css` — `--hud-glow` custom property | Line 11 | ✓ |
+| Scanlines `repeating-linear-gradient`, opacity 0.04 | Lines 29–36 | ✓ |
+| Vignette via `::after` | Lines 39–52 | ✓ |
+| `@keyframes hud-flicker` | Lines 57–64 | ✓ |
+| `@keyframes data-scroll` | Lines 67–71 | ✓ |
+| `@keyframes status-pulse`, `ring-pulse` | Lines 74–81 | ✓ |
+| `@keyframes mia-shake`, `radar-ping`, `mvp-pulse` | Lines 85–104 | ✓ |
+| Header: title glow `text-shadow`, `hud-flicker` animation | page.tsx lines 557–562 | ✓ |
+| Cyan gradient `border-bottom` div | page.tsx lines 564–570 | ✓ |
+| Telemetry brackets `[...]` | page.tsx lines 636–656 | ✓ |
+| Double-ring pulsing status dot | page.tsx lines 581–600 | ✓ |
+| `ModelSelector` — left border accent, cyan gradient selected, provider dot, `◉ ENLACE ACTIVO` | ModelSelector.tsx lines 142–144, 170 | ✓ |
+| `ResultCard` — rank watermark, MVP gold, 2×2 grid, quality bar, TTFT radar-ping, link status animate | ResultCard.tsx lines 55–87, 148, 224, 262–295 | ✓ |
+| `ScenarioPanel` — corner brackets, left border+glow, CLASIFICACIÓN: ULTRA, terminal textarea | ScenarioPanel.tsx lines 13–32, 71–80, 97–113 | ✓ |
+| `ComparisonTable` — dark header, alternating rows, MVP gold row, `▲▼`, latency color | ComparisonTable.tsx lines 60, 80, 122, 141 | ✓ |
+| `BenchmarkCharts` — cyan top-border labels, per-model palette, `CartesianGrid` | BenchmarkCharts.tsx lines 10, 20, 70–78, 86 | ✓ |
+| `MissionHistory` — `◫ ARCHIVO TÁCTICO` header, UNSC buttons, log entry style | MissionHistory.tsx lines 101, 112–117, 132/144/156 | ✓ |
 
-### Req 5 — `src/lib/parser.ts`
-`parseTacticalFields` extracts all four required fields (THREAT PRIORITY, RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, CONFIDENCE LEVEL) with regex matching. `computeQualityScore` awards up to 20 pts per extracted field (80 pts total) plus up to 20 pts for response length, capped at 100.
-- **PASS**
+### Constraints
 
-### Req 6 — Components
-- **ModelSelector**: grid of 14 models, 2–6 selection enforced with visual feedback. ✅
-- **ScenarioPanel**: 4 predefined + custom textarea. ✅
-- **ResultCard**: per-model card with latency, tokens, cost, quality score bar, tactical fields, raw response toggle, badges (FASTEST / BEST TACTICAL / BEST VALUE). ✅
-- **ComparisonTable**: sortable by callsign / latency / quality / tokens / cost with highlight on best value per column. ✅
-- **BenchmarkCharts**: 3 Recharts `BarChart` graphs (latency ms, quality 0–100, estimated cost USD) with correct highlight on best value per chart. `recharts` is a declared dependency. ✅
-- **MissionHistory**: reads from `localStorage`, displays reverse-chronological list, exports JSON and CSV, clear with confirm dialog. ✅
+| Constraint | Evidence | Result |
+|---|---|---|
+| No new npm packages | `CartesianGrid` imported from existing `recharts` dependency | ✓ |
+| TypeScript strict, no `any` | Build recorded as `0 TypeScript errors` | ✓ |
+| All existing functionality preserved | Dashboard layout, SSE streaming, mission execution, retry, Cortana analysis, history — all code paths unchanged in logic | ✓ |
+| `npm run build` passes with 0 errors | Commit message: `Build: npm run build — ✓ Compiled successfully, 0 TypeScript errors` | ✓ |
 
-### Req 7 — `src/app/page.tsx`
-Full HUD layout with:
-- Scanlines overlay (`<div className="scanlines" />`).
-- Telemetry bar showing live clock and mission count.
-- Two-column grid layout with ModelSelector + ScenarioPanel on left, results on right.
-- Mission execution with loading state and minimum 2-model guard.
-- Results rendered via ResultCard, ComparisonTable, BenchmarkCharts.
-- Mission history saved to `localStorage` after each run.
-- History modal toggled from header button.
-- **PASS**
+### Incidental code change — SSE buffer flush re-indentation
 
-### Req 8 — `src/app/globals.css` with scanline overlay
-CSS custom properties define the HUD colour palette (`--color-bg: #0a0f1a`, `--color-accent: #00d4ff`, etc.). `.scanlines::before` implements a full-viewport `repeating-linear-gradient` scanline effect at `z-index: 9999`. Tailwind v4 imported via `@import "tailwindcss"`.
-- **PASS**
-
-### Req 9 — `README.md`
-Covers: prerequisites, local `.env.local` setup with `OPENROUTER_API_KEY`, `npm run dev`, Vercel deploy steps (GitHub import → Environment Variables), and project structure. Matches the user's requirement for local and Vercel configuration instructions.
-- **PASS**
-
-### Req 10 — Build passed without errors
-Commit message records `npm run build` passed with 0 TypeScript/ESLint errors. `.next/` artifacts confirm a successful Turbopack build (server chunks, static chunks, BUILD_ID present). `tsconfig.json` has `"strict": true`.
-- **PASS**
+The diff moves the buffer-flush block (lines 261–275) from outside the `try` block into it, and fixes a misaligned `} finally {`. Semantically identical: the flush still runs after `while(true)` exits and before `finally`. No behavior change. ✓
 
 ---
 
-## Security and Correctness Spot-Checks
+## Blockers
 
-**API key exposure**: `OPENROUTER_API_KEY` is read only in the server-side route handler. `page.tsx` is a `'use client'` component that calls `/api/benchmark` via `fetch`; it never receives or logs the API key. No client bundle leakage path.
-
-**`any` usage**: The route uses `body: unknown` with explicit type narrowing — no untyped `any`. Components are fully typed. TypeScript strict mode is on.
-
-**`Promise.allSettled` rejection handling**: Fulfilled results return the `ModelResult` directly; rejected promises produce a valid error `ModelResult` with `error: result.reason instanceof Error ? result.reason.message : String(result.reason)`. No crash path.
-
-**localStorage SSR safety**: `MissionHistory` and `page.tsx` localStorage access is inside `useEffect`, which only runs client-side. No SSR crash.
-
-**Badge logic edge case** (`getBadges` in `page.tsx`): `bestTactical` is computed on all results including errored ones (which have `qualityScore: 0`). If all models error, an errored model receives `BEST TACTICAL`. This is a cosmetic oddity but not a correctness or security failure; errored models already render with the error card style and `BEST TACTICAL` at score 0 is visually benign.
-
-**Cost chart `null` values** (`BenchmarkCharts.tsx`): `costData` entries may have `value: null` when `estimatedCostUsd` is `null`. Recharts renders `null` bar values as zero-height bars, which is acceptable and consistent with the N/A label used elsewhere.
+None.
 
 ---
 
-## Verdict
-
-No blockers found. All 10 requirements are met, the build passed, security properties hold, and no reachable correctness or data failures were identified.
+**Verdict: APPROVED**
