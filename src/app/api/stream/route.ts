@@ -99,6 +99,7 @@ async function streamModel(
     let promptTokens = 0;
     let completionTokens = 0;
     let cost: number | null = null;
+    let usageReceived = false;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -122,13 +123,20 @@ async function streamModel(
           continue;
         }
 
-        // Extract usage if present
+        // Extract usage if present (may come in final chunk or separate usage chunk)
         const usage = parsed.usage as Record<string, unknown> | undefined;
         if (usage) {
-          promptTokens = typeof usage.prompt_tokens === 'number' ? usage.prompt_tokens : promptTokens;
-          completionTokens =
-            typeof usage.completion_tokens === 'number' ? usage.completion_tokens : completionTokens;
-          cost = typeof usage.total_cost === 'number' ? usage.total_cost : cost;
+          if (typeof usage.prompt_tokens === 'number' && usage.prompt_tokens > 0) {
+            promptTokens = usage.prompt_tokens;
+            usageReceived = true;
+          }
+          if (typeof usage.completion_tokens === 'number' && usage.completion_tokens > 0) {
+            completionTokens = usage.completion_tokens;
+            usageReceived = true;
+          }
+          if (typeof usage.total_cost === 'number') cost = usage.total_cost;
+          // Some providers use cost directly
+          if (typeof usage.cost === 'number') cost = usage.cost;
         }
 
         const choices = parsed.choices as Array<Record<string, unknown>> | undefined;
@@ -153,6 +161,15 @@ async function streamModel(
     }
 
     clearTimeout(timeoutId);
+
+    // Fallback token estimation when provider doesn't send usage
+    // ~4 chars per token is a standard approximation
+    if (!usageReceived && fullText.length > 0) {
+      completionTokens = Math.round(fullText.length / 4);
+      // Estimate prompt tokens from messages length
+      const promptChars = messages.reduce((s, m) => s + m.content.length, 0);
+      promptTokens = Math.round(promptChars / 4);
+    }
 
     // Build hallucination info if we have scenario constraints
     const tacticalFields = parseTacticalFields(fullText);
