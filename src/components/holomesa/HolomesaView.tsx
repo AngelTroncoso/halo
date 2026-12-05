@@ -7,6 +7,7 @@ import EnemyTargets, { type EnemyState } from './EnemyTargets';
 import HUDOverlay3D from './HUDOverlay3D';
 import CameraController, { type CameraMode } from './CameraController';
 import Projectile from './Projectile';
+import CortanaHologram from './CortanaHologram';
 import type { ModelResult } from '@/types';
 
 interface HolomesaViewProps {
@@ -16,6 +17,7 @@ interface HolomesaViewProps {
   modelResults: ModelResult[];
   selectedModelId: string;
   onModelSelect: (id: string) => void;
+  isCortanaSpeaking: boolean;
 }
 
 function WebGLFallback() {
@@ -37,6 +39,7 @@ export default function HolomesaView({
   modelResults,
   selectedModelId,
   onModelSelect,
+  isCortanaSpeaking,
 }: HolomesaViewProps) {
   const [webGLSupported, setWebGLSupported] = useState(true);
   const [cameraMode, setCameraMode] = useState<CameraMode>('ORBIT');
@@ -183,6 +186,11 @@ export default function HolomesaView({
             enemyCount={enemyStates.filter((s) => s === 'ACTIVE' || s === 'IMPACTED').length}
           />
           <CameraController mode={cameraMode} />
+          <CortanaHologram
+            isActive={missionActive}
+            isSpeaking={isCortanaSpeaking}
+            visible={true}
+          />
         </Canvas>
       </div>
 

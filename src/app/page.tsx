@@ -68,6 +68,7 @@ export default function Home() {
   const [streamStates, setStreamStates] = useState<Record<string, ModelStreamState>>({});
   const [cortanaAnalysis, setCortanaAnalysis] = useState<string | null>(null);
   const [cortanaLoading, setCortanaLoading] = useState(false);
+  const [cortanaTimestamp, setCortanaTimestamp] = useState<string | null>(null);
   const [retryLoading, setRetryLoading] = useState(false);
 
   const startTimesRef = useRef<Record<string, number>>({});
@@ -415,6 +416,11 @@ export default function Home() {
       } catch {
         // localStorage unavailable
       }
+
+      // Auto-trigger Cortana analysis 1.5 s after waves complete
+      setTimeout(() => {
+        void runCortanaAnalysis(run);
+      }, 1500);
     } catch (err) {
       console.error('Mission failed:', err);
     } finally {
@@ -465,8 +471,9 @@ export default function Home() {
     }
   }
 
-  async function runCortanaAnalysis() {
-    if (!currentRun || cortanaLoading) return;
+  async function runCortanaAnalysis(runOverride?: BenchmarkRun) {
+    const targetRun = runOverride ?? currentRun;
+    if (!targetRun || cortanaLoading) return;
     setCortanaLoading(true);
     setCortanaAnalysis(null);
 
@@ -475,9 +482,9 @@ export default function Home() {
         method: 'POST',
         headers: buildHeaders(),
         body: JSON.stringify({
-          scenarioName: currentRun.scenarioName,
-          scenarioPrompt: currentRun.scenarioPrompt,
-          modelResults: currentRun.results.map((r) => ({
+          scenarioName: targetRun.scenarioName,
+          scenarioPrompt: targetRun.scenarioPrompt,
+          modelResults: targetRun.results.map((r) => ({
             callsign: r.callsign,
             responseText: r.responseText,
             qualityScore: r.qualityScore,
@@ -495,9 +502,11 @@ export default function Home() {
 
       const data = (await response.json()) as { analysis: string };
       setCortanaAnalysis(data.analysis);
+      setCortanaTimestamp(new Date().toLocaleTimeString());
     } catch (err) {
       console.error('Cortana analysis error:', err);
       setCortanaAnalysis('CORTANA UPLINK FAILED: ' + String(err instanceof Error ? err.message : err));
+      setCortanaTimestamp(new Date().toLocaleTimeString());
     } finally {
       setCortanaLoading(false);
     }
@@ -896,7 +905,7 @@ export default function Home() {
                       CORTANA INTEL REPORT
                     </h2>
                     <button
-                      onClick={runCortanaAnalysis}
+                      onClick={() => void runCortanaAnalysis()}
                       disabled={cortanaLoading}
                       className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
                       style={{
@@ -905,24 +914,82 @@ export default function Home() {
                         background: 'rgba(168,85,247,0.08)',
                       }}
                     >
-                      {cortanaLoading ? '⏳ ANALYZING...' : '🤖 CORTANA ANALYSIS'}
+                      {cortanaLoading ? '⏳ ANALIZANDO...' : cortanaAnalysis ? '🔄 REANALIZAR' : '🤖 CORTANA ANALYSIS'}
                     </button>
                   </div>
-                  {cortanaAnalysis ? (
+                  {cortanaLoading && (
                     <div
-                      className="rounded p-4 font-mono text-xs overflow-y-auto"
+                      className="rounded p-3 font-mono text-xs mb-3 flex items-center gap-2"
                       style={{
-                        background: 'var(--color-surface-2)',
-                        border: '2px solid',
-                        borderImage: 'linear-gradient(135deg, #00d4ff, #a855f7) 1',
-                        maxHeight: '400px',
-                        color: '#d1d5db',
-                        whiteSpace: 'pre-wrap',
-                        lineHeight: 1.6,
+                        background: 'rgba(0,212,255,0.08)',
+                        border: '1px solid #00d4ff55',
+                        color: '#00d4ff',
+                        boxShadow: '0 0 12px rgba(0,212,255,0.25)',
                       }}
                     >
-                      {cortanaAnalysis}
+                      <span style={{ animation: 'hud-flicker 1s infinite' }}>◈</span>
+                      <span>CORTANA PROCESANDO DATOS TÁCTICOS</span>
+                      <span className="inline-flex gap-0.5 ml-1">
+                        {[0, 1, 2].map((i) => (
+                          <span
+                            key={i}
+                            style={{
+                              animation: `pulse ${0.5 + i * 0.15}s infinite`,
+                              color: '#00d4ff',
+                            }}
+                          >
+                            .
+                          </span>
+                        ))}
+                      </span>
                     </div>
+                  )}
+                  {cortanaAnalysis ? (
+                    <>
+                      {/* Cortana avatar header */}
+                      <div
+                        className="flex items-center gap-2 mb-2 pb-2 font-mono text-xs"
+                        style={{ borderBottom: '1px solid #00d4ff33' }}
+                      >
+                        <div
+                          className="flex items-center justify-center rounded-full font-bold"
+                          style={{
+                            width: '28px',
+                            height: '28px',
+                            background: '#001a2a',
+                            border: '2px solid #00d4ff',
+                            color: '#00d4ff',
+                            fontSize: '0.75rem',
+                            boxShadow: '0 0 10px rgba(0,212,255,0.6)',
+                            flexShrink: 0,
+                          }}
+                        >
+                          C
+                        </div>
+                        <div>
+                          <div style={{ color: '#00d4ff' }}>CORTANA — IA CLASE SMART, UNSC INFINITY</div>
+                          {cortanaTimestamp && (
+                            <div style={{ color: '#4b5563', fontSize: '0.65rem' }}>
+                              Generado a las {cortanaTimestamp}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div
+                        className="rounded p-4 font-mono text-xs overflow-y-auto"
+                        style={{
+                          background: 'var(--color-surface-2)',
+                          border: '2px solid',
+                          borderImage: 'linear-gradient(135deg, #00d4ff, #a855f7) 1',
+                          maxHeight: '400px',
+                          color: '#d1d5db',
+                          whiteSpace: 'pre-wrap',
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {cortanaAnalysis}
+                      </div>
+                    </>
                   ) : (
                     <div
                       className="rounded p-3 font-mono text-xs"
@@ -957,6 +1024,7 @@ export default function Home() {
             modelResults={currentRun?.results ?? []}
             selectedModelId={holomesaModelId || (currentRun?.results[0]?.modelId ?? '')}
             onModelSelect={setHolomesaModelId}
+            isCortanaSpeaking={cortanaLoading}
           />
         </div>
       </section>
