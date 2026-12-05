@@ -10,6 +10,7 @@ import MissionHistory from '@/components/MissionHistory';
 import KeyModal, { getSessionKey } from '@/components/KeyModal';
 import dynamic from 'next/dynamic';
 import HolomesaToggle from '@/components/holomesa/HolomesaToggle';
+import OnboardingTour from '@/components/OnboardingTour';
 const HolomesaView = dynamic(
   () => import('@/components/holomesa/HolomesaView'),
   { ssr: false, loading: () => null }
@@ -1004,6 +1005,8 @@ export default function Home() {
           }}
         />
       )}
+
+      <OnboardingTour />
 
       <style jsx global>{`
         @keyframes pulse {
