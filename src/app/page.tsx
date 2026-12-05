@@ -20,7 +20,10 @@ const HolomesaView = dynamic(
 import { computeLeaderboard } from '@/lib/leaderboard';
 import AudioToggle from '@/components/AudioToggle';
 import GenerateMission from '@/components/GenerateMission';
-import SalaDeGuerra from '@/components/SalaDeGuerra';
+const SalaDeGuerra = dynamic(
+  () => import('@/components/SalaDeGuerra'),
+  { ssr: false, loading: () => null }
+);
 import Contrarreloj from '@/components/Contrarreloj';
 import { playMissionStart, playTTFT, playNeutralized, playMissionComplete, playCortanaActivate } from '@/lib/audioUnsc';
 import { PREDEFINED_SCENARIOS } from '@/lib/scenarios';
@@ -68,6 +71,8 @@ export default function Home() {
   const [currentRun, setCurrentRun] = useState<BenchmarkRun | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showSalaDeGuerra, setShowSalaDeGuerra] = useState(false);
+  const [salaDeGuerraRunId, setSalaDeGuerraRunId] = useState<string | undefined>(undefined);
   const [topModel, setTopModel] = useState<string>('');
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [now, setNow] = useState('');
@@ -653,6 +658,18 @@ export default function Home() {
               </button>
 
               <button
+                onClick={() => { setSalaDeGuerraRunId(undefined); setShowSalaDeGuerra(true); }}
+                className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
+                style={{
+                  borderColor: '#00d4ff',
+                  color: '#00d4ff',
+                  background: 'rgba(0,212,255,0.08)',
+                }}
+              >
+                🗺 SALA DE GUERRA
+              </button>
+
+              <button
                 onClick={() => setShowHistory((v) => !v)}
                 className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
                 style={{
@@ -1060,7 +1077,6 @@ export default function Home() {
             )}
           </div>
         </div>
-        <SalaDeGuerra />
       </main>
 
       {/* ═══ 3D COMBAT SIM — always visible below dashboard ═══ */}
@@ -1123,9 +1139,22 @@ export default function Home() {
                 ✕ CLOSE
               </button>
             </div>
-            <MissionHistory />
+            <MissionHistory
+                onReplay={(run) => {
+                  setSalaDeGuerraRunId(run.id);
+                  setShowHistory(false);
+                  setShowSalaDeGuerra(true);
+                }}
+              />
           </div>
         </div>
+      )}
+
+      {showSalaDeGuerra && (
+        <SalaDeGuerra
+          onClose={() => setShowSalaDeGuerra(false)}
+          initialRunId={salaDeGuerraRunId}
+        />
       )}
 
       {showKeyModal && (

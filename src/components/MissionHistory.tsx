@@ -5,7 +5,11 @@ import type { BenchmarkRun } from '@/types';
 
 const STORAGE_KEY = 'spartan_benchmark_history';
 
-export default function MissionHistory() {
+interface MissionHistoryProps {
+  onReplay?: (run: BenchmarkRun) => void;
+}
+
+export default function MissionHistory({ onReplay }: MissionHistoryProps) {
   const [history, setHistory] = useState<BenchmarkRun[]>([]);
 
   useEffect(() => {
@@ -206,16 +210,32 @@ export default function MissionHistory() {
                   </span>
                 </div>
 
-                <div className="font-mono text-xs" style={{ color: '#9ca3af' }}>
-                  {run.modelsUsed.length} units deployed
-                  {hasWaves ? ' · 3-wave mission' : ''}
-                  {topScorer && (
-                    <>
-                      {' · MVP: '}
-                      <span style={{ color: '#a855f7' }}>
-                        {topScorer.callsign} (SI:{topScorer.spartanIndex})
-                      </span>
-                    </>
+                <div className="flex items-center justify-between">
+                  <div className="font-mono text-xs" style={{ color: '#9ca3af' }}>
+                    {run.modelsUsed.length} units deployed
+                    {hasWaves ? ' · 3-wave mission' : ''}
+                    {topScorer && (
+                      <>
+                        {' · MVP: '}
+                        <span style={{ color: '#a855f7' }}>
+                          {topScorer.callsign} (SI:{topScorer.spartanIndex})
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  {onReplay && (
+                    <button
+                      onClick={() => onReplay(run)}
+                      className="font-mono text-xs px-2 py-0.5 rounded border hover:opacity-80 transition-opacity flex-shrink-0"
+                      style={{
+                        borderColor: '#00d4ff',
+                        color: '#00d4ff',
+                        background: 'rgba(0,212,255,0.08)',
+                        letterSpacing: '0.05em',
+                      }}
+                    >
+                      ▶ REPLAY
+                    </button>
                   )}
                 </div>
               </div>
