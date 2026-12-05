@@ -84,7 +84,7 @@ Format your response as a structured CORTANA INTEL REPORT with clear sections. U
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-flash-1.5',
+        model: 'google/gemini-2.0-flash-001',
         messages: [
           {
             role: 'system',

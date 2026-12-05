@@ -12,7 +12,7 @@ const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
     label: '⚡ SPEED SQUAD',
     ids: [
       'openai/gpt-4o-mini',
-      'google/gemini-flash-1.5',
+      'google/gemini-2.0-flash-001',
       'meta-llama/llama-3.1-8b-instruct',
     ],
   },
@@ -21,7 +21,7 @@ const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
     ids: [
       'anthropic/claude-3.5-sonnet',
       'openai/gpt-4o',
-      'google/gemini-pro-1.5',
+      'google/gemini-2.5-pro-preview',
     ],
   },
   {
@@ -29,7 +29,7 @@ const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
     ids: [
       'meta-llama/llama-3.1-8b-instruct',
       'mistralai/mistral-7b-instruct',
-      'google/gemini-flash-1.5',
+      'google/gemini-2.0-flash-001',
     ],
   },
   {
@@ -37,7 +37,7 @@ const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
     ids: [
       'anthropic/claude-3.5-sonnet',
       'openai/gpt-4o',
-      'google/gemini-pro-1.5',
+      'google/gemini-2.5-pro-preview',
       'meta-llama/llama-3.1-70b-instruct',
     ],
   },
