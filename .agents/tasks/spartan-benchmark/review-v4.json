@@ -1,0 +1,8 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "GltfSpartan shared-scene mutation — GltfSpartan calls scene.scale.setScalar() and scene.position.set() on the object returned directly by useGLTF, which is a shared cached reference. A second mount (e.g. hot-reload, React strict-mode double-invoke in dev) would apply the normalization twice. Add rawScene.clone(true) as GltfEnemy already does, and run the normalization on the clone.",
+    "GltfEnemy misses IMPACTED state — GltfEnemy.useFrame handles ACTIVE, NEUTRALIZED, and ESCAPED but not IMPACTED. When a GLB enemy model is loaded, the shield-flicker animation (the visual hit reaction) never fires. Add an IMPACTED branch to GltfEnemy or inject a shared shield mesh sibling inside EnemyUnit visible to both the GLB and primitive paths."
+  ],
+  "reviewDoc": "c:\\Users\\angel\\OneDrive\\Escritorio\\halo\\.agents\\tasks\\spartan-benchmark\\review-v4.md"
+}
