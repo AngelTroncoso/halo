@@ -116,10 +116,10 @@ Cuatro botones de selección rápida en el selector de modelos:
 
 | Preset | Unidades |
 |--------|---------|
-| ⚡ ESCUADRÓN VELOCIDAD | `gpt-4o-mini`, `gemini-2.0-flash`, `llama-3.1-8b` |
-| 🧠 RAZONAMIENTO PESADO | `claude-3.5-sonnet`, `gpt-4o`, `gemini-2.5-pro` |
-| 💰 BAJO COSTO | `llama-3.1-8b`, `mistral-7b`, `gemini-2.0-flash` |
-| 🏆 TOP FRONTIER | `claude-3.5-sonnet`, `gpt-4o`, `gemini-2.5-pro`, `llama-3.1-70b` |
+| ⚡ ESCUADRÓN VELOCIDAD | `gpt-4o-mini`, `gemini-2.5-flash`, `llama-3.1-8b` |
+| 🧠 RAZONAMIENTO PESADO | `claude-sonnet-4`, `gpt-4o`, `gemini-2.5-pro` |
+| 💰 BAJO COSTO | `gemma-4-31b:free`, `llama-3.1-8b`, `mistral-nemo` |
+| 🏆 TOP FRONTIER | `claude-sonnet-4`, `gpt-4o`, `gemini-2.5-pro`, `deepseek-r1` |
 
 **Fórmula del Spartan Index** — índice ponderado de rendimiento táctico:
 
