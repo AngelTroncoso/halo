@@ -16,6 +16,12 @@ type SortKey =
   | 'estimatedCostUsd'
   | 'spartanIndex';
 
+function latencyColor(ms: number): string {
+  if (ms < 3000) return '#4ade80';
+  if (ms < 8000) return '#f59e0b';
+  return '#ef4444';
+}
+
 export default function ComparisonTable({ results, mvpModelId }: ComparisonTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('spartanIndex');
   const [sortAsc, setSortAsc] = useState(false);
@@ -51,7 +57,7 @@ export default function ComparisonTable({ results, mvpModelId }: ComparisonTable
   const bestCost = costs.length > 0 ? Math.min(...costs) : null;
 
   function indicator(key: SortKey): string {
-    if (sortKey !== key) return '';
+    if (sortKey !== key) return ' ▲▼';
     return sortAsc ? ' ▲' : ' ▼';
   }
 
@@ -66,19 +72,20 @@ export default function ComparisonTable({ results, mvpModelId }: ComparisonTable
   }
 
   const headerClass =
-    'px-3 py-2 font-mono text-left cursor-pointer select-none hover:opacity-80 transition-opacity whitespace-nowrap';
+    'px-3 py-2.5 font-mono text-left cursor-pointer select-none hover:opacity-80 transition-opacity whitespace-nowrap';
   const headerStyle = {
     color: 'var(--color-accent)',
-    fontSize: '0.65rem',
-    letterSpacing: '0.08em',
-    borderBottom: '1px solid #1e3a5f',
+    fontSize: '0.6rem',
+    letterSpacing: '0.12em',
+    background: '#060e1a',
+    borderBottom: '1px solid #00d4ff33',
   };
 
   return (
     <div className="rounded border overflow-x-auto" style={{ borderColor: '#1e3a5f' }}>
       <table className="w-full text-xs">
         <thead>
-          <tr style={{ background: 'var(--color-surface)' }}>
+          <tr>
             <th className={headerClass} style={headerStyle} onClick={() => handleSort('callsign')}>
               UNIT{indicator('callsign')}
             </th>
@@ -86,7 +93,7 @@ export default function ComparisonTable({ results, mvpModelId }: ComparisonTable
               SPARTAN IDX{indicator('spartanIndex')}
             </th>
             <th className={headerClass} style={headerStyle} onClick={() => handleSort('latencyMs')}>
-              LATENCY (ms){indicator('latencyMs')}
+              LATENCY{indicator('latencyMs')}
             </th>
             <th className={headerClass} style={headerStyle} onClick={() => handleSort('qualityScore')}>
               QUALITY{indicator('qualityScore')}
@@ -105,16 +112,17 @@ export default function ComparisonTable({ results, mvpModelId }: ComparisonTable
         <tbody>
           {sorted.map((result, i) => {
             const isMvp = mvpModelId === result.modelId;
+            const rowBg = i % 2 === 0 ? 'var(--color-surface-2)' : '#0d1626';
             return (
               <tr
                 key={result.modelId}
                 style={{
-                  background: i % 2 === 0 ? 'var(--color-surface-2)' : 'var(--color-surface)',
+                  background: isMvp ? 'rgba(255,215,0,0.04)' : rowBg,
                   borderTop: '1px solid #1e3a5f',
-                  boxShadow: isMvp ? 'inset 0 0 0 1px rgba(168,85,247,0.4)' : undefined,
+                  borderLeft: isMvp ? '3px solid #ffd700' : '3px solid transparent',
                 }}
               >
-                <td className="px-3 py-2 font-mono" style={{ color: 'var(--color-accent)' }}>
+                <td className="px-3 py-2 font-mono font-bold" style={{ color: isMvp ? '#ffd700' : 'var(--color-accent)' }}>
                   {isMvp ? '👑 ' : ''}{result.callsign}
                 </td>
                 <td
@@ -125,9 +133,15 @@ export default function ComparisonTable({ results, mvpModelId }: ComparisonTable
                 </td>
                 <td
                   className="px-3 py-2 font-mono"
-                  style={{ color: isBest('latencyMs', result) ? 'var(--color-accent)' : '#d1d5db' }}
+                  style={{
+                    color: result.error
+                      ? '#6b7280'
+                      : isBest('latencyMs', result)
+                      ? '#4ade80'
+                      : latencyColor(result.latencyMs),
+                  }}
                 >
-                  {result.error ? 'N/A' : result.latencyMs.toLocaleString()}
+                  {result.error ? 'N/A' : `${result.latencyMs.toLocaleString()}ms`}
                 </td>
                 <td
                   className="px-3 py-2 font-mono"
@@ -170,6 +184,13 @@ export default function ComparisonTable({ results, mvpModelId }: ComparisonTable
                           : result.linkStatus === 'DEGRADED' || result.linkStatus === 'RATE_LIMITED'
                           ? 'rgba(245,158,11,0.1)'
                           : 'rgba(239,68,68,0.1)',
+                      border: `1px solid ${
+                        result.linkStatus === 'ONLINE'
+                          ? 'rgba(74,222,128,0.4)'
+                          : result.linkStatus === 'DEGRADED' || result.linkStatus === 'RATE_LIMITED'
+                          ? 'rgba(245,158,11,0.4)'
+                          : 'rgba(239,68,68,0.4)'
+                      }`,
                     }}
                   >
                     {result.linkStatus ?? 'ONLINE'}

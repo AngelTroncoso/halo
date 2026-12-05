@@ -80,14 +80,13 @@ export default function HolomesaView({
   const enemyStates: EnemyState[] = [0, 1, 2].map((waveIdx) => {
     if (!missionActive && modelResults.length === 0) return 'ACTIVE';
     if (currentWave > waveIdx) {
-      // Wave has been run
       const wr = selectedResult?.waveResults?.[waveIdx];
       if (!wr) return 'ACTIVE';
       if (wr.error || wr.qualityScore <= 60) return 'ESCAPED';
       return 'NEUTRALIZED';
     }
-    if (currentWave === waveIdx + 1) return 'IMPACTED'; // current wave
-    return 'ACTIVE'; // future wave
+    if (currentWave === waveIdx + 1) return 'IMPACTED';
+    return 'ACTIVE';
   });
 
   // Fire projectile when wave advances
@@ -142,9 +141,56 @@ export default function HolomesaView({
   if (!webGLSupported) return <WebGLFallback />;
 
   return (
-    <div className="relative w-full" style={{ height: 'min(78vh, 740px)' }}>
-      {/* Controls bar */}
-      <div className="absolute top-2 right-2 z-10 flex gap-2">
+    <div className="w-full">
+      {/* Canvas */}
+      <div className="relative w-full" style={{ height: 'min(70vh, 680px)' }}>
+        {/* Standing by label */}
+        {modelResults.length === 0 && !missionActive && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 font-mono text-xs text-cyan-700 tracking-widest animate-pulse">
+            ◈ AWAITING MISSION ORDERS ◈
+          </div>
+        )}
+
+        <Canvas
+          shadows
+          camera={{ position: [0, 4, 9], fov: 52 }}
+          style={{ background: '#070d1a', borderRadius: 8, border: '1px solid #00d4ff22' }}
+          className="w-full h-full"
+          gl={{ antialias: true }}
+        >
+          <TacticalArena />
+          <SpartanUnit
+            animState={spartanAnim}
+            onFireComplete={() => setProjectileActive(false)}
+          />
+          <EnemyTargets
+            waveStates={enemyStates}
+            shieldStatus={shieldStatus}
+          />
+          <Projectile
+            active={projectileActive}
+            onComplete={() => setProjectileActive(false)}
+          />
+          <HUDOverlay3D
+            modelName={selectedResult?.callsign ?? selectedResult?.modelId?.split('/').pop() ?? ''}
+            currentWave={currentWave}
+            ttftMs={selectedResult?.ttftMs ?? null}
+            totalMs={selectedResult?.latencyMs ?? null}
+            spartanIndex={selectedResult?.spartanIndex ?? null}
+            linkStatus={selectedResult?.linkStatus ?? null}
+            showAlert={showAlert}
+            waveCompleteMsg={waveCompleteMsg}
+            enemyCount={enemyStates.filter((s) => s === 'ACTIVE' || s === 'IMPACTED').length}
+          />
+          <CameraController mode={cameraMode} />
+        </Canvas>
+      </div>
+
+      {/* Controls bar — below canvas */}
+      <div
+        className="flex gap-2 mt-2 items-center justify-between font-mono text-xs"
+        style={{ borderTop: '1px solid #00d4ff22', paddingTop: '8px' }}
+      >
         {/* Camera mode toggle */}
         <div className="flex items-center gap-1 bg-gray-900/90 border border-cyan-900 rounded px-1 py-1">
           <button
@@ -180,47 +226,6 @@ export default function HolomesaView({
           </select>
         )}
       </div>
-
-      {/* Standing by label */}
-      {modelResults.length === 0 && !missionActive && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 font-mono text-xs text-cyan-700 tracking-widest animate-pulse">
-          ◈ AWAITING MISSION ORDERS ◈
-        </div>
-      )}
-
-      <Canvas
-        shadows
-        camera={{ position: [0, 4, 9], fov: 52 }}
-        style={{ background: '#070d1a', borderRadius: 8, border: '1px solid #00d4ff22' }}
-        className="w-full"
-        gl={{ antialias: true }}
-      >
-        <TacticalArena />
-        <SpartanUnit
-          animState={spartanAnim}
-          onFireComplete={() => setProjectileActive(false)}
-        />
-        <EnemyTargets
-          waveStates={enemyStates}
-          shieldStatus={shieldStatus}
-        />
-        <Projectile
-          active={projectileActive}
-          onComplete={() => setProjectileActive(false)}
-        />
-        <HUDOverlay3D
-          modelName={selectedResult?.callsign ?? selectedResult?.modelId?.split('/').pop() ?? ''}
-          currentWave={currentWave}
-          ttftMs={selectedResult?.ttftMs ?? null}
-          totalMs={selectedResult?.latencyMs ?? null}
-          spartanIndex={selectedResult?.spartanIndex ?? null}
-          linkStatus={selectedResult?.linkStatus ?? null}
-          showAlert={showAlert}
-          waveCompleteMsg={waveCompleteMsg}
-          enemyCount={enemyStates.filter((s) => s === 'ACTIVE' || s === 'IMPACTED').length}
-        />
-        <CameraController mode={cameraMode} />
-      </Canvas>
     </div>
   );
 }

@@ -9,7 +9,6 @@ import BenchmarkCharts from '@/components/BenchmarkCharts';
 import MissionHistory from '@/components/MissionHistory';
 import KeyModal, { getSessionKey } from '@/components/KeyModal';
 import dynamic from 'next/dynamic';
-import HolomesaToggle from '@/components/holomesa/HolomesaToggle';
 import OnboardingTour from '@/components/OnboardingTour';
 const HolomesaView = dynamic(
   () => import('@/components/holomesa/HolomesaView'),
@@ -63,9 +62,8 @@ export default function Home() {
   const [now, setNow] = useState('');
   const [historyCount, setHistoryCount] = useState(0);
   const [keyActive, setKeyActive] = useState(false);
-  const [show3D, setShow3D] = useState(false);
   const [holomesaModelId, setHolomesaModelId] = useState<string>('');
-  const [currentWave, setCurrentWave] = useState<number>(0); // 0-based, 0–2
+  const [currentWave, setCurrentWave] = useState<number>(0);
   const [totalWaves] = useState(3);
   const [streamStates, setStreamStates] = useState<Record<string, ModelStreamState>>({});
   const [cortanaAnalysis, setCortanaAnalysis] = useState<string | null>(null);
@@ -74,7 +72,6 @@ export default function Home() {
 
   const startTimesRef = useRef<Record<string, number>>({});
 
-  // Check if any model has non-ONLINE status after run
   const hasFailedModels =
     currentRun !== null &&
     currentRun.results.some((r) => r.linkStatus !== 'ONLINE' || r.error !== null);
@@ -86,7 +83,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    // Check key status on mount
     const k = getSessionKey();
     setKeyActive(!!k);
   }, [showKeyModal]);
@@ -120,8 +116,6 @@ export default function Home() {
 
   const canExecute = selectedModels.length >= 2 && scenarioText.trim().length > 0;
 
-  // ─── Build request headers ─────────────────────────────────────────────────
-
   function buildHeaders(): HeadersInit {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     const sessionKey = getSessionKey();
@@ -129,16 +123,13 @@ export default function Home() {
     return headers;
   }
 
-  // ─── SSE reader for one wave ───────────────────────────────────────────────
-
   const runWaveSSE = useCallback(
     async (
       wavePrompt: string,
       modelIds: string[],
-      waveHistoryPerModel: Array<[string, string][]>, // array of [userPrompt, assistantReply] pairs per model
+      waveHistoryPerModel: Array<[string, string][]>,
       onWaveDone: (waveResults: Record<string, { text: string; ttft: number | null; total: number; promptTokens: number; completionTokens: number; cost: number | null }>) => void
     ) => {
-      // Reset stream states for this wave
       const initial: Record<string, ModelStreamState> = {};
       const starts: Record<string, number> = {};
       for (const id of modelIds) {
@@ -148,7 +139,6 @@ export default function Home() {
       startTimesRef.current = starts;
       setStreamStates(initial);
 
-      // Build waveHistory matrix for API
       const waveHistoryMatrix = modelIds.map((id) => {
         const idx = modelIds.indexOf(id);
         return waveHistoryPerModel[idx] ?? [];
@@ -184,7 +174,6 @@ export default function Home() {
         waveResults[id] = { text: '', ttft: null, total: 0, promptTokens: 0, completionTokens: 0, cost: null };
       }
 
-      // Tick elapsed timer
       const tickInterval = setInterval(() => {
         setStreamStates((prev) => {
           const next = { ...prev };
@@ -270,22 +259,21 @@ export default function Home() {
             }
           }
         }
-      // Flush any remaining SSE data left in buffer after stream ends
-      if (buffer.trim()) {
-        for (const line of buffer.split('\n')) {
-          if (!line.startsWith('data: ')) continue;
-          const raw = line.slice(6).trim();
-          if (!raw) continue;
-          try {
-            const evt2 = JSON.parse(raw) as SseEvent;
-            const mid = evt2.modelId;
-            if (mid && evt2.type === 'done') {
-              waveResults[mid] = { ...waveResults[mid], total: evt2.totalMs, promptTokens: evt2.promptTokens, completionTokens: evt2.completionTokens, cost: evt2.cost };
-            }
-          } catch { /* ignore */ }
+        if (buffer.trim()) {
+          for (const line of buffer.split('\n')) {
+            if (!line.startsWith('data: ')) continue;
+            const raw = line.slice(6).trim();
+            if (!raw) continue;
+            try {
+              const evt2 = JSON.parse(raw) as SseEvent;
+              const mid = evt2.modelId;
+              if (mid && evt2.type === 'done') {
+                waveResults[mid] = { ...waveResults[mid], total: evt2.totalMs, promptTokens: evt2.promptTokens, completionTokens: evt2.completionTokens, cost: evt2.cost };
+              }
+            } catch { /* ignore */ }
+          }
         }
-      }
-            } finally {
+      } finally {
         clearInterval(tickInterval);
       }
 
@@ -294,8 +282,6 @@ export default function Home() {
     [selectedScenario] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  // ─── Execute mission (3 waves) ─────────────────────────────────────────────
-
   async function executeMission() {
     if (!canExecute || isLoading) return;
     setIsLoading(true);
@@ -303,8 +289,6 @@ export default function Home() {
     setCortanaAnalysis(null);
 
     const waveHistoryPerModel: Array<[string, string][]> = selectedModels.map(() => []);
-
-    // Accumulate wave results per model
     const allWaveResults: Record<string, WaveResult[]> = {};
     for (const id of selectedModels) allWaveResults[id] = [];
 
@@ -320,7 +304,6 @@ export default function Home() {
 
         await new Promise<void>((resolve, reject) => {
           runWaveSSE(wavePrompt, selectedModels, waveHistoryPerModel, (waveData) => {
-            // Build WaveResult per model
             for (const modelId of selectedModels) {
               const d = waveData[modelId];
               const streamState = streamStates[modelId];
@@ -343,7 +326,6 @@ export default function Home() {
               };
               allWaveResults[modelId] = [...(allWaveResults[modelId] ?? []), wr];
 
-              // Push to history for next wave
               waveHistoryPerModel[selectedModels.indexOf(modelId)] = [
                 ...(waveHistoryPerModel[selectedModels.indexOf(modelId)] ?? []),
                 [wavePrompt, text],
@@ -354,7 +336,6 @@ export default function Home() {
         });
       }
 
-      // Build final ModelResult per model
       const results: ModelResult[] = selectedModels.map((modelId) => {
         const waves = allWaveResults[modelId] ?? [];
         const lastWave = waves[waves.length - 1];
@@ -403,14 +384,12 @@ export default function Home() {
         };
       });
 
-      // Fix callsigns from models lib
       const { AVAILABLE_MODELS } = await import('@/lib/models');
       for (const r of results) {
         const m = AVAILABLE_MODELS.find((m) => m.id === r.modelId);
         if (m) r.callsign = m.callsign;
       }
 
-      // Compute Spartan Index
       for (const r of results) {
         if (!r.error) {
           r.spartanIndex = computeSpartanIndex(r.qualityScore, r.latencyMs, r.estimatedCostUsd, results);
@@ -443,8 +422,6 @@ export default function Home() {
       setCurrentWave(0);
     }
   }
-
-  // ─── Retry failed models ───────────────────────────────────────────────────
 
   async function retryFailed() {
     if (!currentRun || retryLoading) return;
@@ -488,8 +465,6 @@ export default function Home() {
     }
   }
 
-  // ─── Cortana Analysis ──────────────────────────────────────────────────────
-
   async function runCortanaAnalysis() {
     if (!currentRun || cortanaLoading) return;
     setCortanaLoading(true);
@@ -527,8 +502,6 @@ export default function Home() {
       setCortanaLoading(false);
     }
   }
-
-  // ─── Derived values ────────────────────────────────────────────────────────
 
   const sortedResults = currentRun
     ? [...currentRun.results].sort((a, b) => b.spartanIndex - a.spartanIndex)
@@ -569,7 +542,7 @@ export default function Home() {
     <div className="min-h-screen relative" style={{ background: 'var(--color-bg)' }}>
       <div className="scanlines pointer-events-none" />
 
-      {/* Header */}
+      {/* ═══ Header ═══ */}
       <header
         className="border-b px-6 py-4"
         style={{ borderColor: '#1e3a5f', background: 'var(--color-surface)' }}
@@ -579,30 +552,55 @@ export default function Home() {
             <div>
               <h1
                 className="font-mono font-bold tracking-widest"
-                style={{ color: 'var(--color-accent)', fontSize: '1.1rem' }}
+                style={{
+                  color: 'var(--color-accent)',
+                  fontSize: 'clamp(0.9rem, 2.5vw, 1.4rem)',
+                  textShadow: '0 0 20px rgba(0,212,255,0.6), 0 0 40px rgba(0,212,255,0.3)',
+                  animation: 'hud-flicker 8s infinite',
+                }}
               >
                 SPARTAN // CORTANA TACTICAL BENCHMARK
               </h1>
-              <p className="font-mono text-xs mt-0.5" style={{ color: '#6b7280' }}>
+              {/* Cyan gradient underline */}
+              <div
+                style={{
+                  height: '1px',
+                  background: 'linear-gradient(90deg, transparent 0%, #00d4ff 40%, #00d4ff 60%, transparent 100%)',
+                  marginTop: '3px',
+                  opacity: 0.5,
+                }}
+              />
+              <p className="font-mono text-xs mt-1" style={{ color: '#6b7280' }}>
                 CORTANA AI TACTICAL INTERFACE v3.0
               </p>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{
-                    background: '#4ade80',
-                    boxShadow: '0 0 6px #4ade80',
-                    animation: 'pulse 2s infinite',
-                  }}
-                />
+              {/* Status dot with double-ring pulse */}
+              <div className="flex items-center gap-1.5 relative">
+                <span className="relative flex items-center justify-center w-4 h-4">
+                  <span
+                    className="absolute inline-flex rounded-full"
+                    style={{
+                      width: '14px',
+                      height: '14px',
+                      background: 'rgba(74,222,128,0.2)',
+                      animation: 'ring-pulse 1.5s ease-out infinite',
+                    }}
+                  />
+                  <span
+                    className="relative w-2 h-2 rounded-full"
+                    style={{
+                      background: '#4ade80',
+                      boxShadow: '0 0 8px #4ade80',
+                      animation: 'status-pulse 1.2s infinite',
+                    }}
+                  />
+                </span>
                 <span className="font-mono text-xs" style={{ color: '#4ade80' }}>
                   ONLINE
                 </span>
               </div>
 
-              {/* BYOK key button */}
               <button
                 onClick={() => setShowKeyModal(true)}
                 className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
@@ -626,66 +624,52 @@ export default function Home() {
               >
                 MISSION HISTORY
               </button>
-              <HolomesaToggle show3D={show3D} onToggle={setShow3D} />
             </div>
           </div>
 
           {/* Telemetry bar */}
           <div
             className="flex items-center gap-4 font-mono text-xs flex-wrap"
-            style={{ color: '#6b7280' }}
+            style={{ color: '#6b7280', animation: 'data-scroll 4s ease-in-out infinite' }}
           >
-            <span style={{ color: '#4ade80' }}>AI UPLINK: ACTIVE</span>
+            <span style={{ color: '#4ade80' }}>[AI UPLINK: ACTIVE]</span>
             <span>|</span>
-            <span>{now}</span>
+            <span>[{now}]</span>
             <span>|</span>
-            <span>MISSION COUNT: {historyCount}</span>
+            <span>[MISSION COUNT: {historyCount}]</span>
             {isLoading && (
               <>
                 <span>|</span>
                 <span style={{ color: 'var(--color-warn)' }}>
-                  WAVE {currentWave + 1}/{totalWaves} ACTIVE
+                  [WAVE {currentWave + 1}/{totalWaves} ACTIVE]
                 </span>
               </>
             )}
             {keyActive && (
               <>
                 <span>|</span>
-                <span style={{ color: '#4ade80' }}>USING SESSION KEY</span>
+                <span style={{ color: '#4ade80' }}>[USING SESSION KEY]</span>
               </>
             )}
           </div>
         </div>
       </header>
 
-      {/* Main */}
+      {/* ═══ Main Dashboard ═══ */}
       <main className="max-w-7xl mx-auto px-6 py-6">
-        {show3D ? (
-          <HolomesaView
-            missionActive={isLoading}
-            currentWave={currentWave + 1}
-            waveComplete={[
-              !isLoading && (currentRun?.results.length ?? 0) > 0,
-              !isLoading && (currentRun?.results.length ?? 0) > 0 && (currentRun?.results[0]?.waveResults?.length ?? 0) >= 2,
-              !isLoading && (currentRun?.results.length ?? 0) > 0 && (currentRun?.results[0]?.waveResults?.length ?? 0) >= 3,
-            ]}
-            modelResults={currentRun?.results ?? []}
-            selectedModelId={holomesaModelId || (currentRun?.results[0]?.modelId ?? '')}
-            onModelSelect={setHolomesaModelId}
-          />
-        ) : (        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           {/* Left column */}
           <div className="space-y-6">
             <div
               className="rounded border p-4"
-              style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f' }}
+              style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
             >
               <ModelSelector selected={selectedModels} onChange={setSelectedModels} />
             </div>
 
             <div
               className="rounded border p-4"
-              style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f' }}
+              style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
             >
               <ScenarioPanel
                 selected={selectedScenario}
@@ -704,11 +688,12 @@ export default function Home() {
                 color: canExecute && !isLoading ? '#000' : '#4b5563',
                 cursor: canExecute && !isLoading ? 'pointer' : 'not-allowed',
                 fontSize: '0.85rem',
+                boxShadow: canExecute && !isLoading ? '0 0 20px rgba(0,212,255,0.4)' : undefined,
               }}
             >
               {isLoading
                 ? `WAVE ${currentWave + 1}/${totalWaves} IN PROGRESS...`
-                : 'EXECUTE MISSION'}
+                : '[ EXECUTE MISSION ]'}
             </button>
 
             {!canExecute && !isLoading && (
@@ -729,6 +714,7 @@ export default function Home() {
                   background: 'var(--color-surface)',
                   borderColor: 'var(--color-accent)',
                   minHeight: '300px',
+                  boxShadow: 'var(--hud-glow)',
                 }}
               >
                 <div className="font-mono text-sm" style={{ color: 'var(--color-accent)' }}>
@@ -751,7 +737,6 @@ export default function Home() {
                 <p className="font-mono text-xs" style={{ color: '#6b7280' }}>
                   Contacting {selectedModels.length} AI units...
                 </p>
-                {/* Live stream cards */}
                 {Object.keys(streamStates).length > 0 && (
                   <div className="w-full space-y-2">
                     {selectedModels.map((modelId) => {
@@ -848,7 +833,6 @@ export default function Home() {
                   MISSION COMPLETE — {currentRun.results.length} UNITS RESPONDED
                 </div>
 
-                {/* Result cards */}
                 {sortedResults.map((result, i) => (
                   <ResultCard
                     key={result.modelId}
@@ -859,7 +843,6 @@ export default function Home() {
                   />
                 ))}
 
-                {/* Retry failed */}
                 {hasFailedModels && (
                   <button
                     onClick={retryFailed}
@@ -875,10 +858,9 @@ export default function Home() {
                   </button>
                 )}
 
-                {/* Comparison Table */}
                 <div
                   className="rounded border p-4"
-                  style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f' }}
+                  style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
                 >
                   <h2
                     className="font-mono text-xs mb-3 tracking-widest"
@@ -889,10 +871,9 @@ export default function Home() {
                   <ComparisonTable results={currentRun.results} mvpModelId={mvpModelId} />
                 </div>
 
-                {/* Performance charts */}
                 <div
                   className="rounded border p-4"
-                  style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f' }}
+                  style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
                 >
                   <h2
                     className="font-mono text-xs mb-3 tracking-widest"
@@ -903,10 +884,9 @@ export default function Home() {
                   <BenchmarkCharts results={currentRun.results} />
                 </div>
 
-                {/* Cortana Analysis */}
                 <div
                   className="rounded border p-4"
-                  style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f' }}
+                  style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <h2
@@ -956,8 +936,30 @@ export default function Home() {
             )}
           </div>
         </div>
-              )}
-</main>
+      </main>
+
+      {/* ═══ 3D COMBAT SIM — always visible below dashboard ═══ */}
+      <section style={{ background: 'var(--color-bg)', borderTop: '1px solid #00d4ff33' }}>
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-mono text-xs tracking-widest" style={{ color: 'var(--color-accent)' }}>
+              ◈ SIMULACIÓN DE COMBATE 3D — ARENA HOLOGRÁFICA
+            </h2>
+          </div>
+          <HolomesaView
+            missionActive={isLoading}
+            currentWave={currentWave + 1}
+            waveComplete={[
+              !isLoading && (currentRun?.results.length ?? 0) > 0,
+              !isLoading && (currentRun?.results.length ?? 0) > 0 && (currentRun?.results[0]?.waveResults?.length ?? 0) >= 2,
+              !isLoading && (currentRun?.results.length ?? 0) > 0 && (currentRun?.results[0]?.waveResults?.length ?? 0) >= 3,
+            ]}
+            modelResults={currentRun?.results ?? []}
+            selectedModelId={holomesaModelId || (currentRun?.results[0]?.modelId ?? '')}
+            onModelSelect={setHolomesaModelId}
+          />
+        </div>
+      </section>
 
       {/* History Modal */}
       {showHistory && (
@@ -996,7 +998,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Key Modal */}
       {showKeyModal && (
         <KeyModal
           onClose={() => {

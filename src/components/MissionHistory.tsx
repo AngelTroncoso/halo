@@ -36,7 +36,6 @@ export default function MissionHistory() {
     for (const run of history) {
       for (const result of run.results) {
         if (result.waveResults && result.waveResults.length > 0) {
-          // Export per wave
           for (const wave of result.waveResults) {
             rows.push(
               [
@@ -94,6 +93,13 @@ export default function MissionHistory() {
   if (history.length === 0) {
     return (
       <div className="space-y-4">
+        {/* Header */}
+        <div
+          className="font-mono text-xs tracking-widest pb-2"
+          style={{ color: 'var(--color-accent)', borderBottom: '1px solid #1e3a5f' }}
+        >
+          ◫ ARCHIVO TÁCTICO — SIN DATOS
+        </div>
         <div className="font-mono text-sm text-center py-8" style={{ color: '#4b5563' }}>
           NO MISSION DATA RECORDED
         </div>
@@ -103,47 +109,60 @@ export default function MissionHistory() {
 
   return (
     <div className="space-y-4">
+      {/* ARCHIVO TÁCTICO header */}
+      <div
+        className="font-mono text-xs tracking-widest pb-2"
+        style={{ color: 'var(--color-accent)', borderBottom: '1px solid #1e3a5f' }}
+      >
+        ◫ ARCHIVO TÁCTICO — {history.length} MISIONES
+      </div>
+
+      {/* Action buttons — UNSC style */}
       <div className="flex gap-2 flex-wrap">
         <button
           onClick={exportJson}
-          className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
+          className="font-mono text-xs px-3 py-1.5 rounded hover:opacity-80 transition-opacity"
           style={{
-            borderColor: 'var(--color-accent)',
+            border: '1px solid var(--color-accent)',
             color: 'var(--color-accent)',
             background: 'rgba(0,212,255,0.08)',
+            letterSpacing: '0.08em',
           }}
         >
-          EXPORT JSON
+          [ EXPORT JSON ]
         </button>
         <button
           onClick={exportCsv}
-          className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
+          className="font-mono text-xs px-3 py-1.5 rounded hover:opacity-80 transition-opacity"
           style={{
-            borderColor: 'var(--color-accent-2)',
+            border: '1px solid var(--color-accent-2)',
             color: 'var(--color-accent-2)',
             background: 'rgba(59,130,246,0.08)',
+            letterSpacing: '0.08em',
           }}
         >
-          EXPORT CSV
+          [ EXPORT CSV ]
         </button>
         <button
           onClick={clearHistory}
-          className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
+          className="font-mono text-xs px-3 py-1.5 rounded hover:opacity-80 transition-opacity"
           style={{
-            borderColor: 'var(--color-danger)',
+            border: '1px solid var(--color-danger)',
             color: 'var(--color-danger)',
             background: 'rgba(239,68,68,0.08)',
+            letterSpacing: '0.08em',
           }}
         >
-          CLEAR HISTORY
+          [ CLEAR HISTORY ]
         </button>
       </div>
 
+      {/* Mission log entries */}
       <div className="space-y-2">
         {history
           .slice()
           .reverse()
-          .map((run) => {
+          .map((run, idx) => {
             const topScorer =
               run.results.length > 0
                 ? run.results.reduce((best, r) =>
@@ -153,20 +172,40 @@ export default function MissionHistory() {
             const hasWaves = run.results.some(
               (r) => r.waveResults && r.waveResults.length > 1
             );
+            const ts = new Date(run.timestamp);
+            const timeStr = ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const dateStr = ts.toLocaleDateString([], { month: '2-digit', day: '2-digit' });
             return (
               <div
                 key={run.id}
-                className="rounded border p-3 space-y-1"
-                style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f' }}
+                className="rounded border p-3 space-y-1 relative"
+                style={{
+                  background: 'var(--color-surface)',
+                  borderColor: '#1e3a5f',
+                  borderLeftWidth: '2px',
+                  borderLeftColor: 'var(--color-accent)',
+                }}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs" style={{ color: 'var(--color-accent)' }}>
+                {/* Entry index */}
+                <span
+                  className="absolute top-2 right-2 font-mono"
+                  style={{ fontSize: '0.55rem', color: '#374151', letterSpacing: '0.08em' }}
+                >
+                  LOG #{String(history.length - idx).padStart(3, '0')}
+                </span>
+
+                <div className="flex items-center gap-4">
+                  {/* Timestamp column */}
+                  <div className="font-mono text-xs" style={{ color: '#4b5563', minWidth: '72px' }}>
+                    <div style={{ color: '#6b7280' }}>{dateStr}</div>
+                    <div>{timeStr}</div>
+                  </div>
+                  {/* Mission name */}
+                  <span className="font-mono text-xs font-bold" style={{ color: 'var(--color-accent)' }}>
                     {run.scenarioName}
                   </span>
-                  <span className="font-mono text-xs" style={{ color: '#6b7280' }}>
-                    {new Date(run.timestamp).toLocaleString()}
-                  </span>
                 </div>
+
                 <div className="font-mono text-xs" style={{ color: '#9ca3af' }}>
                   {run.modelsUsed.length} units deployed
                   {hasWaves ? ' · 3-wave mission' : ''}

@@ -43,6 +43,22 @@ const SQUAD_PRESETS: { label: string; ids: string[] }[] = [
   },
 ];
 
+/** Colored dot per provider */
+function providerDot(provider: string): string {
+  switch (provider) {
+    case 'OpenAI':     return '#4ade80';   // green
+    case 'Anthropic':  return '#fb923c';   // orange
+    case 'Google':     return '#60a5fa';   // blue
+    case 'Meta':       return '#a78bfa';   // purple
+    case 'Mistral':    return '#f87171';   // red
+    case 'DeepSeek':   return '#00d4ff';   // cyan
+    case 'Qwen':       return '#fde047';   // yellow
+    case 'Cohere':     return '#f472b6';   // pink
+    case 'NVIDIA':     return '#a3e635';   // lime
+    default:           return '#9ca3af';   // gray
+  }
+}
+
 export default function ModelSelector({ selected, onChange }: ModelSelectorProps) {
   const count = selected.length;
 
@@ -56,13 +72,12 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
   }
 
   function applyPreset(ids: string[]) {
-    // Respect 2–6 limit — presets are already within range
     onChange(ids.slice(0, 6));
   }
 
-  let countColor = 'text-red-500';
-  if (count >= 2) countColor = 'text-green-400';
-  else if (count === 1) countColor = 'text-amber-400';
+  let countColor = '#ef4444';
+  if (count >= 2) countColor = '#4ade80';
+  else if (count === 1) countColor = '#f59e0b';
 
   return (
     <div className="space-y-3">
@@ -70,7 +85,7 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
         <h2 className="font-mono text-sm tracking-widest" style={{ color: 'var(--color-accent)' }}>
           SELECT UNITS
         </h2>
-        <span className={`font-mono text-sm ${countColor}`}>
+        <span className="font-mono text-sm" style={{ color: countColor }}>
           {count} / 6 UNITS SELECTED
         </span>
       </div>
@@ -111,28 +126,34 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
         {AVAILABLE_MODELS.map((model) => {
           const isSelected = selected.includes(model.id);
           const isDisabled = !isSelected && count >= 6;
+          const dot = providerDot(model.provider);
           return (
             <button
               key={model.id}
               onClick={() => toggle(model.id)}
               disabled={isDisabled}
-              className={`text-left p-2 rounded border transition-all relative ${
+              className={`text-left p-2 rounded transition-all relative overflow-hidden ${
                 isDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'
               }`}
               style={{
-                background: isSelected ? 'rgba(0,212,255,0.08)' : 'var(--color-surface)',
-                borderColor: isSelected ? 'var(--color-accent)' : '#1e3a5f',
+                background: isSelected
+                  ? 'linear-gradient(90deg, rgba(0,212,255,0.08) 0%, transparent 100%)'
+                  : 'var(--color-surface)',
+                borderLeft: isSelected ? '3px solid var(--color-accent)' : '3px solid #1e3a5f',
+                border: isSelected ? '1px solid var(--color-accent)' : '1px solid #1e3a5f',
+                borderLeftWidth: '3px',
               }}
             >
-              {isSelected && (
-                <span
-                  className="absolute top-1 right-1 text-xs font-mono rounded-full w-4 h-4 flex items-center justify-center"
-                  style={{ background: 'var(--color-accent)', color: '#000' }}
-                >
-                  ✓
-                </span>
-              )}
-              <div className="font-mono text-xs" style={{ color: 'var(--color-accent)' }}>
+              {/* Provider dot badge */}
+              <span
+                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                style={{ background: dot, boxShadow: `0 0 4px ${dot}` }}
+              />
+
+              <div
+                className="font-mono text-xs font-bold tracking-wider uppercase"
+                style={{ color: 'var(--color-accent)', paddingRight: '14px' }}
+              >
                 {model.callsign}
               </div>
               <div className="text-xs mt-0.5" style={{ color: '#6b7280' }}>
@@ -141,6 +162,14 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
               <div className="text-xs mt-0.5 truncate" style={{ color: '#4b5563', maxWidth: '100%' }}>
                 {model.id}
               </div>
+              {isSelected && (
+                <div
+                  className="font-mono text-xs mt-1"
+                  style={{ color: '#4ade80', fontSize: '0.6rem', letterSpacing: '0.08em' }}
+                >
+                  ◉ ENLACE ACTIVO
+                </div>
+              )}
             </button>
           );
         })}
