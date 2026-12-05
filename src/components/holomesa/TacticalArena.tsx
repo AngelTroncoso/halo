@@ -6,9 +6,9 @@ import * as THREE from 'three';
 export default function TacticalArena() {
   const gridRef = useRef<THREE.GridHelper>(null);
 
-  // Particle geometry — 400 random points in a sphere of radius 20
+  // Particle geometry — 600 random points in a sphere of radius 20
   const particlePositions = useMemo(() => {
-    const count = 400;
+    const count = 600;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const theta = Math.random() * Math.PI * 2;
@@ -25,8 +25,7 @@ export default function TacticalArena() {
     if (gridRef.current) {
       const mat = gridRef.current.material as THREE.Material;
       if ('opacity' in mat) {
-        (mat as THREE.MeshBasicMaterial).opacity =
-          0.35 + Math.sin(clock.getElapsedTime() * 0.8) * 0.1;
+        (mat as THREE.MeshBasicMaterial).opacity = 1.0;
       }
     }
   });
@@ -42,8 +41,8 @@ export default function TacticalArena() {
 
   return (
     <group>
-      {/* Fog */}
-      <fogExp2 attach="fog" args={['#0a0f1a', 0.022]} />
+      {/* Minimal fog — almost no fog so units are clearly visible */}
+      <fogExp2 attach="fog" args={['#0a0f1a', 0.008]} />
 
       {/* Ground plane — dark PBR base */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
@@ -57,16 +56,28 @@ export default function TacticalArena() {
         />
       </mesh>
 
-      {/* Cyan grid on top */}
+      {/* Cyan grid on top — much brighter */}
       <gridHelper
         ref={gridRef}
-        args={[30, 30, '#00d4ff', '#004466']}
+        args={[30, 30, '#00ffff', '#005566']}
         position={[0, 0.005, 0]}
       />
 
-      {/* Floor border ring */}
+      {/* Floor border ring — primary */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[11, 0.08, 8, 64]} />
+        <meshStandardMaterial
+          color="#00d4ff"
+          emissive="#00d4ff"
+          emissiveIntensity={3.0}
+          roughness={0.0}
+          metalness={0.5}
+        />
+      </mesh>
+
+      {/* Floor border ring — secondary outer glow */}
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[12.5, 0.06, 8, 64]} />
         <meshStandardMaterial
           color="#00d4ff"
           emissive="#00d4ff"
@@ -75,6 +86,7 @@ export default function TacticalArena() {
           metalness={0.5}
         />
       </mesh>
+
       {/* Point light inside the ring for bloom-like glow */}
       <pointLight position={[0, 0.1, 0]} color="#00d4ff" intensity={1.2} distance={14} />
 
@@ -107,18 +119,18 @@ export default function TacticalArena() {
         </group>
       ))}
 
-      {/* Background panels (data wall effect) */}
-      <mesh position={[-8, 2, -12]}>
-        <boxGeometry args={[5, 6, 0.1]} />
-        <meshStandardMaterial color="#030608" roughness={0.1} metalness={0.9} emissive="#001833" emissiveIntensity={0.2} />
+      {/* Background panels (data wall effect) — taller with higher emissive */}
+      <mesh position={[-8, 3, -12]}>
+        <boxGeometry args={[5, 9, 0.1]} />
+        <meshStandardMaterial color="#030608" roughness={0.1} metalness={0.9} emissive="#001833" emissiveIntensity={0.6} />
       </mesh>
-      <mesh position={[8, 2, -12]}>
-        <boxGeometry args={[5, 6, 0.1]} />
-        <meshStandardMaterial color="#030608" roughness={0.1} metalness={0.9} emissive="#001833" emissiveIntensity={0.2} />
+      <mesh position={[8, 3, -12]}>
+        <boxGeometry args={[5, 9, 0.1]} />
+        <meshStandardMaterial color="#030608" roughness={0.1} metalness={0.9} emissive="#001833" emissiveIntensity={0.6} />
       </mesh>
-      <mesh position={[0, 3, -13]}>
-        <boxGeometry args={[4, 4, 0.1]} />
-        <meshStandardMaterial color="#030608" roughness={0.1} metalness={0.9} emissive="#001833" emissiveIntensity={0.2} />
+      <mesh position={[0, 4.5, -13]}>
+        <boxGeometry args={[4, 6, 0.1]} />
+        <meshStandardMaterial color="#030608" roughness={0.1} metalness={0.9} emissive="#001833" emissiveIntensity={0.6} />
       </mesh>
 
       {/* Particle field */}
@@ -129,27 +141,27 @@ export default function TacticalArena() {
             args={[particlePositions, 3]}
           />
         </bufferGeometry>
-        <pointsMaterial color="#00aaff" size={0.04} transparent opacity={0.5} sizeAttenuation />
+        <pointsMaterial color="#00aaff" size={0.07} transparent opacity={0.5} sizeAttenuation />
       </points>
 
-      {/* === CALIBRATED 5-LIGHT SETUP === */}
-      {/* Ambient */}
-      <ambientLight color="#0a1520" intensity={0.6} />
-      {/* Main directional — cast shadow */}
+      {/* === VISIBILITY LIGHTING SETUP === */}
+      {/* Ambient — much brighter so units are visible */}
+      <ambientLight color="#1a3a5a" intensity={2.5} />
+      {/* Main directional — strong white light */}
       <directionalLight
-        position={[3, 14, 6]}
-        intensity={1.8}
-        color="#d0eeff"
+        position={[2, 10, 6]}
+        intensity={3.5}
+        color="#ffffff"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.001}
       />
       {/* Rim LEFT — cyan */}
-      <pointLight position={[-8, 6, 2]} color="#00d4ff" intensity={2.5} distance={20} />
+      <pointLight position={[-6, 5, 3]} color="#00d4ff" intensity={4.0} distance={22} />
       {/* Rim RIGHT — blue */}
-      <pointLight position={[8, 6, 2]} color="#0066ff" intensity={1.5} distance={18} />
-      {/* Fill — below, dark teal */}
-      <pointLight position={[0, -1, 3]} color="#003344" intensity={0.8} distance={12} />
+      <pointLight position={[6, 5, 3]} color="#4488ff" intensity={3.0} distance={20} />
+      {/* Fill front — illuminates Spartan directly */}
+      <pointLight position={[0, 2, 7]} color="#00aaff" intensity={2.5} distance={15} />
     </group>
   );
 }

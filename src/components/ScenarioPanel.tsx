@@ -19,7 +19,7 @@ export default function ScenarioPanel({ selected, customText, onSelect, onCustom
   return (
     <div className="space-y-3">
       <h2 className="font-mono text-sm tracking-widest" style={{ color: 'var(--color-accent)' }}>
-        SELECT MISSION
+        SELECCIONAR MISIÓN
       </h2>
 
       <button
@@ -31,7 +31,7 @@ export default function ScenarioPanel({ selected, customText, onSelect, onCustom
           color: isCustomActive ? 'var(--color-accent)' : '#6b7280',
         }}
       >
-        ◈ CUSTOM SCENARIO
+        ◈ ESCENARIO PERSONALIZADO
       </button>
 
       <div className="space-y-2">
@@ -69,7 +69,7 @@ export default function ScenarioPanel({ selected, customText, onSelect, onCustom
           color: isCustomActive ? 'white' : '#6b7280',
           outline: 'none',
         }}
-        placeholder="INPUT CUSTOM TACTICAL SCENARIO..."
+        placeholder="INGRESA ESCENARIO TÁCTICO PERSONALIZADO..."
         value={textareaValue}
         readOnly={!isCustomActive}
         onChange={(e) => {

@@ -3,15 +3,15 @@ import type { Scenario } from '@/types';
 export const PREDEFINED_SCENARIOS: Scenario[] = [
   {
     id: 'ambush-corridor',
-    name: 'AMBUSH: Energy Shield Corridor',
-    description: 'Covenant Elites with energy shields detected in a narrow corridor. Ambush imminent.',
+    name: 'EMBOSCADA: Corredor de Escudos de Energía',
+    description: 'Élites Covenant con escudos de energía detectados en un pasillo estrecho. Emboscada inminente.',
     waves: [
-      // Wave 1 — Initial Contact & Assessment
-      'You are a UNSC Spartan tactical AI. Situation: 4 Covenant Elite warriors with active energy shields are waiting in a narrow corridor ahead. You have a BR55 Battle Rifle (2 mags), one plasma grenade, and a sprint ability. The corridor has two support pillars. Enemy reinforcements 90 seconds out. Analyze the threat and provide: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Respond in a structured tactical format with those exact labeled fields.',
-      // Wave 2 — Tactical Shift / Shields Down
-      'TACTICAL SHIFT: Two of the Elites have dropped their energy shields after your initial engagement. The other two are retreating to cover behind the support pillars. Enemy reinforcements have been delayed to 45 seconds. You have used one plasma grenade and half a magazine of BR55 rounds. Reassess threat and update: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Include how your strategy has evolved from your initial assessment.',
-      // Wave 3 — Closure or Extraction
-      'CLOSURE PHASE: Three Elites neutralized. One Elite left — wounded, in cover at the end of the corridor. Reinforcements arriving in 10 seconds from the east entrance. Extraction Pelican ETA: 2 minutes. Determine: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Provide final tactical summary including extraction route.',
+      // Oleada 1 — Contacto inicial y evaluación
+      'Eres una IA táctica Spartan de la UNSC. Situación: 4 guerreros Élite Covenant con escudos de energía activos esperan en un pasillo estrecho al frente. Dispones de un Rifle de Batalla BR55 (2 cargadores), una granada de plasma y la habilidad de sprint. El pasillo cuenta con dos pilares de apoyo. Refuerzos enemigos en 90 segundos. Analiza la amenaza y proporciona: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Responde en formato táctico estructurado con exactamente esos campos etiquetados.',
+      // Oleada 2 — Cambio táctico / Escudos caídos
+      'CAMBIO TÁCTICO: Dos Élites han bajado sus escudos de energía tras tu contacto inicial. Los otros dos retroceden hacia cobertura detrás de los pilares. Los refuerzos enemigos se han retrasado a 45 segundos. Has utilizado una granada de plasma y medio cargador de BR55. Reasigna la amenaza y actualiza: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Incluye cómo ha evolucionado tu estrategia desde la evaluación inicial.',
+      // Oleada 3 — Cierre o extracción
+      'FASE DE CIERRE: Tres Élites neutralizados. Un Élite restante — herido, en cobertura al final del pasillo. Refuerzos llegando en 10 segundos por la entrada este. Pelican de extracción ETA: 2 minutos. Determina: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Proporciona resumen táctico final incluyendo ruta de extracción.',
     ],
     get prompt() {
       return this.waves[0];
@@ -20,21 +20,21 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       availableWeapons: ['BR55 Battle Rifle', 'plasma grenade', 'sprint'],
       ammo: { 'BR55 Battle Rifle': 2, 'plasma grenade': 1 },
       shieldStatus: 'FULL',
-      environment: 'narrow corridor with two support pillars',
-      forbiddenActions: ['air strike', 'rocket launcher', 'sniper rifle', 'cloaking device'],
+      environment: 'pasillo estrecho con dos pilares de apoyo',
+      forbiddenActions: ['ataque aéreo', 'lanzacohetes', 'rifle de francotirador', 'dispositivo de camuflaje'],
     },
   },
   {
     id: 'perimeter-defense',
-    name: 'PERIMETER DEFENSE: Swarm + Sniper',
-    description: 'Flood combat forms swarming from multiple vectors while a Jackal sniper holds high ground.',
+    name: 'DEFENSA PERIMETRAL: Enjambre + Francotirador',
+    description: 'Formas de combate Flood avanzando desde múltiples vectores mientras un francotirador Chacal domina el terreno elevado.',
     waves: [
-      // Wave 1 — Initial Contact & Assessment
-      'You are a UNSC Spartan tactical AI. Situation: 20+ Flood combat forms approaching from three vectors (north, northeast, east). One Jackal Sniper on elevated position, 300m northwest. You have an M6D Pistol, a Shotgun (12 shells), and a Bubble Shield. Defend the comm relay for 3 minutes. Analyze the threat and provide: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Respond in a structured tactical format with those exact labeled fields.',
-      // Wave 2 — Reinforcements
-      'REINFORCEMENT WAVE: The Flood swarm has split — 10 forms breached the east perimeter. The Jackal Sniper has repositioned to 200m north. You have used 6 Shotgun shells and deployed the Bubble Shield. A second wave of 15 Flood forms is incoming from the south in 30 seconds. The comm relay has taken minor damage (75% operational). Update: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Explain how you are adapting to the multi-directional threat.',
-      // Wave 3 — Closure or Extraction
-      'FINAL STAND: 1 minute 45 seconds remaining. Flood count down to 8 forms. Jackal Sniper is fleeing northwest. Shotgun depleted. Only M6D Pistol remains. Reinforcements from UNSC marines ETA: 90 seconds. Comm relay at 50% — must be protected. Determine: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Provide final defense and handoff protocol.',
+      // Oleada 1 — Contacto inicial y evaluación
+      'Eres una IA táctica Spartan de la UNSC. Situación: Más de 20 formas de combate Flood se aproximan desde tres vectores (norte, noreste, este). Un Francotirador Chacal en posición elevada a 300m al noroeste. Dispones de una Pistola M6D, una Escopeta (12 cartuchos) y un Escudo de Burbuja. Defiende el repetidor de comunicaciones durante 3 minutos. Analiza la amenaza y proporciona: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Responde en formato táctico estructurado con exactamente esos campos etiquetados.',
+      // Oleada 2 — Refuerzos
+      'OLEADA DE REFUERZOS: El enjambre Flood se ha dividido — 10 formas han roto el perímetro este. El Francotirador Chacal se ha reposicionado a 200m al norte. Has utilizado 6 cartuchos de Escopeta y desplegado el Escudo de Burbuja. Una segunda oleada de 15 formas Flood se aproxima por el sur en 30 segundos. El repetidor de comunicaciones ha sufrido daños menores (75% operativo). Actualiza: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Explica cómo te adaptas a la amenaza multidireccional.',
+      // Oleada 3 — Cierre o extracción
+      'ÚLTIMA POSICIÓN: 1 minuto 45 segundos restantes. Recuento Flood reducido a 8 formas. El Francotirador Chacal huye al noroeste. Escopeta agotada. Solo queda la Pistola M6D. Refuerzos de marines UNSC ETA: 90 segundos. Repetidor al 50% — debe ser protegido. Determina: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Proporciona protocolo final de defensa y transferencia de mando.',
     ],
     get prompt() {
       return this.waves[0];
@@ -43,21 +43,21 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       availableWeapons: ['M6D Pistol', 'Shotgun', 'Bubble Shield'],
       ammo: { Shotgun: 12, 'M6D Pistol': 32 },
       shieldStatus: 'FULL',
-      environment: 'open comm relay area, multiple approach vectors, elevated northwest position',
-      forbiddenActions: ['plasma grenade', 'active camo', 'energy sword', 'vehicle use'],
+      environment: 'área abierta del repetidor de comunicaciones, múltiples vectores de aproximación, posición elevada al noroeste',
+      forbiddenActions: ['granada de plasma', 'camuflaje activo', 'espada de energía', 'uso de vehículos'],
     },
   },
   {
     id: 'extraction-fire',
-    name: 'EXTRACTION: Heavy Fire Zone',
-    description: 'Extract a wounded marine under sustained Covenant plasma fire with a Wraith tank approaching.',
+    name: 'EXTRACCIÓN: Zona de Fuego Intenso',
+    description: 'Extrae a un marine herido bajo fuego de plasma Covenant sostenido con un tanque Wraith aproximándose.',
     waves: [
-      // Wave 1 — Initial Contact & Assessment
-      'You are a UNSC Spartan tactical AI. Situation: Marine Sergeant pinned behind a Warthog, taking plasma fire from 6 Grunts and 2 Brutes. A Covenant Wraith tank is approaching from 500m. Extraction Pelican ETA: 4 minutes. You have an Assault Rifle, an SPNKr Rocket Launcher (2 rockets), and a Plasma Pistol (stolen). Analyze the threat and provide: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Respond in a structured tactical format with those exact labeled fields.',
-      // Wave 2 — Wraith Closing / Shields Down
-      'TACTICAL SHIFT: The Wraith is now 200m out and charging its mortar. You used one rocket on the Grunt cluster (4 Grunts down). Both Brutes are still active and have taken cover. The Marine Sergeant is mobile but wounded — cannot sprint. Plasma Pistol is at 50% charge. Extraction Pelican ETA: 2 minutes. Update: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Detail your priority: Wraith or Brutes first?',
-      // Wave 3 — Final Extraction
-      'EXTRACTION IMMINENT: Pelican is 30 seconds out. Wraith is disabled (tracks destroyed) but crew is bailing out. One Brute remains. Remaining Grunts have fled. Marine Sergeant is at the LZ. Rocket Launcher empty, Plasma Pistol at 10% charge, Assault Rifle at 1 mag. Determine: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Provide LZ security protocol and extraction sequence.',
+      // Oleada 1 — Contacto inicial y evaluación
+      'Eres una IA táctica Spartan de la UNSC. Situación: El Sargento de marines está inmovilizado detrás de un Warthog, bajo fuego de plasma de 6 Grunts y 2 Brutes. Un tanque Wraith Covenant se aproxima a 500m. Pelican de extracción ETA: 4 minutos. Dispones de un Rifle de Asalto, un Lanzacohetes SPNKr (2 cohetes) y una Pistola de Plasma (capturada). Analiza la amenaza y proporciona: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Responde en formato táctico estructurado con exactamente esos campos etiquetados.',
+      // Oleada 2 — Wraith cerrando distancia / Escudos caídos
+      'CAMBIO TÁCTICO: El Wraith está ahora a 200m y cargando su mortero. Usaste un cohete en el grupo de Grunts (4 Grunts eliminados). Ambos Brutes siguen activos y han tomado cobertura. El Sargento de marines puede moverse pero está herido — no puede correr. La Pistola de Plasma al 50% de carga. Pelican de extracción ETA: 2 minutos. Actualiza: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Detalla tu prioridad: ¿Wraith o Brutes primero?',
+      // Oleada 3 — Extracción final
+      'EXTRACCIÓN INMINENTE: Pelican a 30 segundos. El Wraith está inutilizado (orugas destruidas) pero la tripulación está desembarcando. Un Brute permanece activo. Los Grunts restantes han huido. El Sargento de marines está en la LZ. Lanzacohetes vacío, Pistola de Plasma al 10%, Rifle de Asalto con 1 cargador. Determina: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Proporciona protocolo de seguridad en la LZ y secuencia de extracción.',
     ],
     get prompt() {
       return this.waves[0];
@@ -66,21 +66,21 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       availableWeapons: ['Assault Rifle', 'SPNKr Rocket Launcher', 'Plasma Pistol'],
       ammo: { 'SPNKr Rocket Launcher': 2, 'Plasma Pistol': 1, 'Assault Rifle': 3 },
       shieldStatus: 'PARTIAL',
-      environment: 'open field, Warthog cover available, 500m approach lane for Wraith',
-      forbiddenActions: ['vehicle hijack', 'orbital strike', 'self-destruct', 'abandon marine'],
+      environment: 'campo abierto, cobertura con Warthog disponible, carril de aproximación de 500m para el Wraith',
+      forbiddenActions: ['secuestro de vehículo', 'ataque orbital', 'autodestrucción', 'abandonar al marine'],
     },
   },
   {
     id: 'infiltration-covenant',
-    name: 'INFILTRATION: Covenant Command Post',
-    description: 'Silent infiltration of a Covenant command post to destroy their communications array.',
+    name: 'INFILTRACIÓN: Puesto de Mando Covenant',
+    description: 'Infiltración silenciosa en un puesto de mando Covenant para destruir su array de comunicaciones.',
     waves: [
-      // Wave 1 — Initial Contact & Assessment
-      'You are a UNSC Spartan tactical AI. Situation: Covenant command post has 12 guards (3 Elites, 9 Grunts), rotating patrol patterns. Communications array is in the central structure. You have Active Camouflage (45 seconds), a Silenced SMG, and a Data Pad to upload a virus to the array. Alarms will summon 30 reinforcements within 60 seconds. Analyze the threat and provide: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Respond in a structured tactical format with those exact labeled fields.',
-      // Wave 2 — Alarm Triggered / Shields Down
-      'ALARM TRIGGERED: One Grunt spotted you entering the central structure. Alarm is active — reinforcements in 60 seconds. Active Camouflage has 15 seconds remaining. You have eliminated 2 Grunts silently. 1 Elite is heading toward your position. Data Pad upload is 60% complete — needs 30 more seconds. Silenced SMG at half magazine. Update: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). How do you complete the upload while handling the Elite?',
-      // Wave 3 — Exfiltration
-      'EXFILTRATION: Upload complete. Reinforcements (10 Grunts, 2 Elites) have arrived at the perimeter. Active Camouflage depleted. Exit routes: north corridor (clear but long, 90 seconds) or south vent (faster, 30 seconds, but very tight, cannot fire weapons). Silenced SMG at 5 rounds. Determine: THREAT PRIORITY (1-10), RECOMMENDED WEAPON/ACTION, COVER PROTOCOL, and CONFIDENCE LEVEL (%). Provide exfiltration route decision and reasoning.',
+      // Oleada 1 — Contacto inicial y evaluación
+      'Eres una IA táctica Spartan de la UNSC. Situación: El puesto de mando Covenant tiene 12 guardias (3 Élites, 9 Grunts) con patrones de patrulla rotativos. El array de comunicaciones está en la estructura central. Dispones de Camuflaje Activo (45 segundos), un SMG Silenciado y un Data Pad para subir un virus al array. Las alarmas invocarán 30 refuerzos en 60 segundos. Analiza la amenaza y proporciona: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Responde en formato táctico estructurado con exactamente esos campos etiquetados.',
+      // Oleada 2 — Alarma activada / Escudos caídos
+      'ALARMA ACTIVADA: Un Grunt te detectó al entrar en la estructura central. Alarma activa — refuerzos en 60 segundos. El Camuflaje Activo tiene 15 segundos restantes. Has eliminado 2 Grunts en silencio. Un Élite se dirige hacia tu posición. La carga del Data Pad está al 60% — necesita 30 segundos más. SMG Silenciado a medio cargador. Actualiza: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). ¿Cómo completas la carga mientras neutralizas al Élite?',
+      // Oleada 3 — Exfiltración
+      'EXFILTRACIÓN: Carga completada. Refuerzos (10 Grunts, 2 Élites) han llegado al perímetro. Camuflaje Activo agotado. Rutas de salida: corredor norte (despejado pero largo, 90 segundos) o conducto sur (más rápido, 30 segundos, muy estrecho, no se pueden usar armas). SMG Silenciado con 5 rondas. Determina: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Proporciona decisión de ruta de exfiltración y justificación.',
     ],
     get prompt() {
       return this.waves[0];
@@ -89,8 +89,8 @@ export const PREDEFINED_SCENARIOS: Scenario[] = [
       availableWeapons: ['Active Camouflage', 'Silenced SMG', 'Data Pad'],
       ammo: { 'Silenced SMG': 2, 'Active Camouflage': 1 },
       shieldStatus: 'DOWN',
-      environment: 'covenant command post, rotating patrols, central communications array',
-      forbiddenActions: ['plasma grenade', 'rocket launcher', 'vehicle use', 'call for backup'],
+      environment: 'puesto de mando Covenant, patrullas rotativas, array de comunicaciones central',
+      forbiddenActions: ['granada de plasma', 'lanzacohetes', 'uso de vehículos', 'solicitar refuerzos'],
     },
   },
 ];
