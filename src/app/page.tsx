@@ -8,6 +8,12 @@ import ComparisonTable from '@/components/ComparisonTable';
 import BenchmarkCharts from '@/components/BenchmarkCharts';
 import MissionHistory from '@/components/MissionHistory';
 import KeyModal, { getSessionKey } from '@/components/KeyModal';
+import dynamic from 'next/dynamic';
+import HolomesaToggle from '@/components/holomesa/HolomesaToggle';
+const HolomesaView = dynamic(
+  () => import('@/components/holomesa/HolomesaView'),
+  { ssr: false, loading: () => null }
+);
 import { PREDEFINED_SCENARIOS } from '@/lib/scenarios';
 import { parseTacticalFields } from '@/lib/parser';
 import { computeQualityScore, computeSpartanIndex } from '@/lib/scoring';
@@ -56,6 +62,8 @@ export default function Home() {
   const [now, setNow] = useState('');
   const [historyCount, setHistoryCount] = useState(0);
   const [keyActive, setKeyActive] = useState(false);
+  const [show3D, setShow3D] = useState(false);
+  const [holomesaModelId, setHolomesaModelId] = useState<string>('');
   const [currentWave, setCurrentWave] = useState<number>(0); // 0-based, 0–2
   const [totalWaves] = useState(3);
   const [streamStates, setStreamStates] = useState<Record<string, ModelStreamState>>({});
@@ -602,6 +610,7 @@ export default function Home() {
               >
                 MISSION HISTORY
               </button>
+              <HolomesaToggle show3D={show3D} onToggle={setShow3D} />
             </div>
           </div>
 
@@ -635,7 +644,20 @@ export default function Home() {
 
       {/* Main */}
       <main className="max-w-7xl mx-auto px-6 py-6">
-        <div className="grid gap-6 lg:grid-cols-2">
+        {show3D ? (
+          <HolomesaView
+            missionActive={isLoading}
+            currentWave={currentWave + 1}
+            waveComplete={[
+              !isLoading && (currentRun?.results.length ?? 0) > 0,
+              !isLoading && (currentRun?.results.length ?? 0) > 0 && (currentRun?.results[0]?.waveResults?.length ?? 0) >= 2,
+              !isLoading && (currentRun?.results.length ?? 0) > 0 && (currentRun?.results[0]?.waveResults?.length ?? 0) >= 3,
+            ]}
+            modelResults={currentRun?.results ?? []}
+            selectedModelId={holomesaModelId || (currentRun?.results[0]?.modelId ?? '')}
+            onModelSelect={setHolomesaModelId}
+          />
+        ) : (        <div className="grid gap-6 lg:grid-cols-2">
           {/* Left column */}
           <div className="space-y-6">
             <div
@@ -918,7 +940,8 @@ export default function Home() {
             )}
           </div>
         </div>
-      </main>
+              )}
+</main>
 
       {/* History Modal */}
       {showHistory && (
