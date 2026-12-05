@@ -1,29 +1,44 @@
 # ⚔️ SPARTAN // CORTANA TACTICAL BENCHMARK
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║  UNSC TACTICAL AI INTERFACE — CLASIFICACIÓN: ULTRA SECRETO      ║
-║  CORTANA v4.0 — INTERFAZ DE EVALUACIÓN DE UNIDADES DE IA        ║
-║  "Si el índice es bajo, el Spartan muere. Sin excepciones."      ║
-╚══════════════════════════════════════════════════════════════════╝
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  UNSC TACTICAL AI INTERFACE v4.0 — CLASIFICACIÓN: ULTRA SECRETO            ║
+║  CORTANA — IA CLASE SMART, UNSC INFINITY                                   ║
+║  "Evalúa. Compara. Domina. — El benchmark de IAs en el universo Halo."     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
 ```
 
 Plataforma de benchmarking táctica para comparar modelos de lenguaje (LLMs) en escenarios de combate contra fuerzas Covenant. Construida con **Next.js 16 App Router**, **TypeScript**, **Tailwind CSS**, **Recharts** y **Three.js (R3F)**. Integración directa con la API de **OpenRouter**.
 
-> *"He analizado 1,2 millones de simulaciones de combate. Solo en esta aplicación, los modelos de IA fallan el 40% de las veces en identificar la amenaza correcta. Tú decides cuál pilota al Spartan."*
+> *"He analizado 1,2 millones de simulaciones. Solo en esta plataforma los modelos de IA fallan el 40% de las veces en identificar la amenaza correcta. Tú decides cuál pilota al Spartan."*  
 > — **CORTANA**, IA Clase Smart, UNSC Infinity
+
+---
+
+## 🚀 DEMO EN VIVO
+
+**[spartan-benchmark.vercel.app](https://spartan-benchmark.vercel.app)** ← desplegado en Vercel
 
 ---
 
 ## 📡 ESTADO DEL SISTEMA
 
 | Módulo | Estado |
-|--------|--------|
+|---|---|
+| Hero cinematico + Feature Cards | 🟢 OPERATIVO |
 | Streaming SSE en tiempo real | 🟢 OPERATIVO |
-| Análisis táctico multi-oleada | 🟢 OPERATIVO |
-| Vista 3D HOLOMESA | 🟢 OPERATIVO |
+| Análisis táctico multi-oleada (3 oleadas) | 🟢 OPERATIVO |
+| Vista 3D HOLOMESA (Three.js R3F) | 🟢 OPERATIVO |
+| Holograma de Cortana en 3D | 🟢 OPERATIVO |
 | Validación anti-alucinaciones | 🟢 OPERATIVO |
-| Cortana Intel Report | 🟢 OPERATIVO |
+| Cortana Intel Report automático | 🟢 OPERATIVO |
+| Clases Spartan (II / III / IV) | 🟢 OPERATIVO |
+| Leaderboard global + medallas | 🟢 OPERATIVO |
+| Audio UNSC procedural | 🟢 OPERATIVO |
+| Misión generativa con IA | 🟢 OPERATIVO |
+| Sala de Guerra — Replay 3D | 🟢 OPERATIVO |
+| Contrarreloj táctico | 🟢 OPERATIVO |
+| Tour guiado onboarding | 🟢 OPERATIVO |
 | Despliegue Vercel | 🟢 OPERATIVO |
 
 ---
@@ -31,170 +46,92 @@ Plataforma de benchmarking táctica para comparar modelos de lenguaje (LLMs) en 
 ## 🛡️ CARACTERÍSTICAS TÁCTICAS
 
 ### 1 — Streaming SSE Real + TTFT Auténtico
-
-La ruta `/api/stream` abre una conexión de streaming hacia OpenRouter (`stream: true`) para todos los modelos seleccionados en paralelo. Cada modelo emite eventos SSE tipados:
-
-| Evento | Payload |
-|--------|---------|
-| `ttft` | `{ modelId, ttft_ms }` — dispara al primer token recibido |
-| `chunk` | `{ modelId, text }` — cada fragmento de texto en tiempo real |
-| `done` | `{ modelId, totalMs, promptTokens, completionTokens, cost }` |
-| `error` | `{ modelId, error, status }` — error HTTP, timeout o JSON inválido |
-
-El **TTFT (Time to First Token)** es la diferencia entre el primer delta no vacío y el inicio de la solicitud. Cada `ResultCard` muestra el texto construyéndose token a token, un temporizador en vivo y el badge TTFT en el instante en que llega.
-
----
+La ruta `/api/stream` abre conexiones de streaming hacia OpenRouter para todos los modelos en paralelo. Eventos SSE tipados: `ttft`, `chunk`, `done`, `error`. El TTFT (Time to First Token) se mide en milisegundos exactos. Cada tarjeta muestra el texto construyéndose token a token con un temporizador en vivo.
 
 ### 2 — BYOK: Trae Tu Propia Clave
+Botón **🔑 API KEY** en la cabecera. La clave se guarda solo en `sessionStorage` — nunca en servidor ni código. Se envía como header `x-openrouter-key`. Si no se provee, usa `OPENROUTER_API_KEY` del entorno.
 
-Haz clic en **🔑 API KEY** en la cabecera para abrir el modal de clave. Tu clave se guarda **únicamente en `sessionStorage`** — se borra al cerrar la pestaña, jamás en `localStorage` ni en el servidor.
+### 3 — Combate Multi-Oleada (3 Oleadas)
+Cada escenario ejecuta 3 oleadas consecutivas con historial de conversación acumulado por modelo. Evalúa consistencia estratégica y adaptación bajo presión.
 
-Cada llamada a la API lee la clave de sesión y la envía como header `x-openrouter-key`. El servidor la prioriza sobre la variable de entorno. Si ninguna está disponible, la API responde `401`.
+### 4 — Validación Anti-Alucinaciones + Cortana Analysis
+Penalizaciones automáticas por alucinaciones (arma no disponible: −20, contradicción de escudos: −15, acción prohibida: −10). Al terminar la misión, **Cortana genera automáticamente** un informe de auditoría en español que detecta errores, inconsistencias y corona al MVP táctico.
 
-> ⚠️ **Protocolo de seguridad:** La clave nunca se registra en logs, no se envía a ningún servidor fuera de `openrouter.ai` y no aparece en ningún commit del repositorio.
+### 5 — Kill-Time HUD (TargetIndicator)
+Estados visuales por modelo: LOCKED → IMPACT (TTFT) → NEUTRALIZED → MIA, con tiempos exactos.
 
----
+### 6 — Clases Spartan
+Selector de clase antes de cada misión:
 
-### 3 — Combate Multi-Oleada (3 Oleadas Dinámicas)
+| Clase | Escudos | Movilidad | Fuerza | Acceso Tec | Color Armadura |
+|---|---|---|---|---|---|
+| SPARTAN-II (CLASE JOHN-117) | 10 | 6 | 10 | 8 | Verde oliva |
+| SPARTAN-III (CLASE NOBLE) | 6 | 10 | 7 | 7 | Bronce |
+| SPARTAN-IV (CLASE INFINITY) | 7 | 8 | 7 | 10 | Azul oscuro |
 
-Cada escenario predefinido ejecuta **3 oleadas consecutivas** con contexto acumulado:
+Cada clase modifica el system prompt enviado a los modelos y el color de la armadura en la vista 3D.
 
-| Oleada | Descripción |
-|--------|-------------|
-| **Oleada 1** | Contacto inicial y evaluación de amenaza |
-| **Oleada 2** | Cambio táctico — escudos caídos o refuerzos Covenant |
-| **Oleada 3** | Cierre de combate o extracción bajo fuego |
+### 7 — Presets de Escuadrón + Spartan Index™
 
-La respuesta de cada modelo en la Oleada 1 se incluye como historial en la Oleada 2, y así sucesivamente. Esto evalúa **consistencia estratégica** y **adaptación bajo presión**. Los escenarios personalizados se ejecutan como misión de oleada única.
-
----
-
-### 4 — Validación Determinista + Informe Cortana
-
-Cada escenario define restricciones explícitas:
-
-```typescript
-constraints: {
-  availableWeapons: string[]        // Armamento disponible
-  ammo: Record<string, number>      // Munición por arma
-  shieldStatus: 'FULL' | 'PARTIAL' | 'DOWN'
-  environment: string               // Entorno de combate
-  forbiddenActions: string[]        // Acciones prohibidas
-}
-```
-
-El motor de puntuación aplica penalizaciones automáticas por **alucinaciones**:
-
-| Regla de penalización | Puntos |
-|----------------------|--------|
-| Arma recomendada fuera del inventario | −20 pts |
-| Contradicción con estado de escudos | −15 pts |
-| Cada acción prohibida detectada en la respuesta | −10 pts |
-
-Tras completar una misión, el botón **🤖 CORTANA ANALYSIS** envía todas las respuestas al modelo `google/gemini-2.0-flash-001` para una auditoría IA que identifica inconsistencias, alucinaciones y corona al MVP táctico en el panel **CORTANA INTEL REPORT**.
-
----
-
-### 5 — Simulación Visual Kill-Time (HUD)
-
-Cada tarjeta de modelo muestra un `TargetIndicator` con cuatro estados:
-
-| Estado | Disparador | Visual |
-|--------|-----------|--------|
-| `LOCKED` | En espera | Ámbar pulsante `⊕` |
-| `IMPACT` | Primer token recibido | Rojo destellante `✦` + TTFT |
-| `NEUTRALIZED` | Respuesta completa válida | Verde estable `✓` + tiempo total |
-| `MIA` | Error / sin respuesta | Rojo fijo `✗` |
-
-Los tiempos se muestran como `⚡ {ttft_ms}ms primer impacto` y `☠ {total_ms}ms neutralizado`.
-
----
-
-### 6 — Presets de Escuadrón + Spartan Index
-
-Cuatro botones de selección rápida en el selector de modelos:
-
-| Preset | Unidades |
-|--------|---------|
+| Preset | Modelos |
+|---|---|
 | ⚡ ESCUADRÓN VELOCIDAD | `gpt-4o-mini`, `gemini-2.5-flash`, `llama-3.1-8b` |
 | 🧠 RAZONAMIENTO PESADO | `claude-sonnet-4`, `gpt-4o`, `gemini-2.5-pro` |
-| 💰 BAJO COSTO | `gemma-4-31b:free`, `llama-3.1-8b`, `mistral-nemo` |
+| 💰 BAJO COSTO | `nemotron-550b:free`, `llama-3.1-8b`, `mistral-nemo` |
 | 🏆 TOP FRONTIER | `claude-sonnet-4`, `gpt-4o`, `gemini-2.5-pro`, `deepseek-r1` |
 
-**Fórmula del Spartan Index** — índice ponderado de rendimiento táctico:
-
+**Fórmula Spartan Index™:**
 ```
-spartanIndex = (calidadTáctica × 0.40) + (velocidad × 0.35) + (eficienciaCosto × 0.25)
-
-velocidad        = 100 × (1 − latenciaModelo / latenciaMaxRonda)
-eficienciaCosto  = 100 × (1 − costoModelo / costoMaxRonda)
+SI = (Calidad × 0.40) + (Velocidad × 0.35) + (Eficiencia × 0.25)
 ```
 
-El modelo con mayor Spartan Index recibe la insignia **👑 MVP** en su tarjeta y en la tabla comparativa.
+### 8 — Telemetría + Reintento Selectivo
+Timeout de 30s por modelo. Estados: ONLINE / DEGRADED / MIA / TIMEOUT / RATE_LIMITED. Botón **🔁 REINTENTAR UNIDADES FALLIDAS** para reejecutar solo los modelos con error.
 
----
+### 9 — Vista 3D HOLOMESA (Three.js R3F)
+Arena táctica permanentemente visible bajo el dashboard:
+- Spartan MJOLNIR con armadura PBR (verde oliva, visor ámbar `MeshPhysicalMaterial`)
+- 3 enemigos Covenant con escudos de cristal translúcido
+- Holograma de Cortana animado (respiración, gesticulación, anillos orbitales)
+- 5 luces calibradas + campo de partículas + anillo de borde cian
+- Proyectil animado sincronizado con TTFT real
+- Modos de cámara: 🌐 ORBIT (libre) / 🗺 TACTICAL (top-down)
+- Soporte opcional de modelos `.glb` en `/public/models/`
 
-### 7 — Telemetría de Estabilidad + Reintento Selectivo
+### 10 — Leaderboard Global 🏆
+Tabla acumulada de todas las misiones con ranking por SI promedio, victorias, rachas y medallas: ⚡ VELOCIDAD, ◈ PRECISIÓN, 💰 ECONOMÍA, 🎖 VETERANO, 🏆 CAMPEÓN.
 
-Cada llamada a modelo está protegida por un timeout de 30 segundos (`AbortController`). Estados de enlace:
+### 11 — Audio UNSC Procedural
+Sonidos generados con Web Audio API (sin archivos externos): pitido al iniciar misión, disparo al TTFT, neutralización, Cortana activándose.
 
-| Estado | Condición |
-|--------|-----------|
-| `ONLINE` | Completado con éxito, latencia ≤ 10 s |
-| `DEGRADED` | Completado con latencia > 10 s |
-| `MIA` | Error de red o sin respuesta |
-| `TIMEOUT` | Superó los 30 segundos |
-| `RATE_LIMITED` | HTTP 429 — límite de tasa alcanzado |
+### 12 — Misión Generativa 🎲
+Botón **INTERCEPTAR TRANSMISIÓN** genera escenarios únicos con IA (`gpt-4o-mini`) o fallback procedural. Nunca la misma misión dos veces.
 
-Si algún modelo falla, aparece el botón **🔁 REINTENTAR UNIDADES FALLIDAS** — solo relanza los modelos con error, sin volver a ejecutar ni cobrar las unidades que ya completaron correctamente.
+### 13 — Sala de Guerra — Replay 3D Cinematico
+Botón **🗺 SALA DE GUERRA** abre el historial de misiones. Cada misión tiene **▶ REPRODUCIR** que lanza un replay 3D de ~12 segundos: el Spartan dispara en el tiempo exacto del TTFT guardado, los enemigos caen en el tiempo exacto de latencia. Controles: reproducir / pausar / reiniciar.
 
----
+### 14 — Contrarreloj Táctico ⏱
+Timer configurable (30/60/90s). Si un modelo no responde antes de expirar, queda marcado **KIA — TIEMPO AGOTADO**.
 
-### 8 — Vista 3D HOLOMESA / GAMIFICATION VIEW
-
-Alterna entre **⬛ HUD TABLE** (dashboard táctico) y **🔮 3D COMBAT SIM** (simulación holográfica 3D). La vista 3D se carga de forma diferida (`ssr: false`) para no afectar el rendimiento inicial.
-
-**La arena táctica incluye:**
-- Suelo PBR reflectante con grid cian animado y anillo de borde luminoso
-- Spartan construido con geometría Three.js: armadura verde oliva, visor ámbar (`MeshPhysicalMaterial`)
-- 3 enemigos Covenant con escudos de cristal translúcido (`transmission: 0.85`)
-- 5 luces calibradas: ambiental + direccional con sombras 2048 px + 2 rim lights cian/azul + relleno
-- Campo de 400 partículas de fondo, paneles de datos y niebla exponencial suave
-- Proyectil animado del Spartan al objetivo al recibir el primer token
-
-**Estados de animación conectados a misiones reales:**
-
-| Evento de misión | Animación 3D |
-|-----------------|-------------|
-| Inicio de misión / oleada | Enemigos ACTIVOS, Spartan en posición de APUNTADO |
-| TTFT recibido | Spartan DISPARA, proyectil en vuelo, enemigo IMPACTADO |
-| Respuesta completa (calidad > 60) | Enemigo NEUTRALIZADO — cae, se desatura |
-| MIA / TIMEOUT | Enemigo ESCAPA, Spartan en estado ALERTA (rojo pulsante) |
-| Penalización por alucinación | Banner rojo `⚠ TACTICAL HALLUCINATION DETECTED` |
-
-**Controles de cámara:**
-- 🌐 **ORBIT** — cámara libre con arrastre orbital
-- 🗺️ **TACTICAL** — vista isométrica elevada, estilo holomesa
+### 15 — Tour Onboarding
+Botón flotante **◈ GUÍA** con tour de 3 pasos. Se abre automáticamente en la primera visita.
 
 ---
 
 ## ⚙️ INSTALACIÓN Y CONFIGURACIÓN
 
-### Requisitos previos
-
+### Requisitos
 - **Node.js 18+**
-- Cuenta en [OpenRouter](https://openrouter.ai) con una API key activa (`sk-or-...`)
+- Cuenta en [OpenRouter](https://openrouter.ai) con API key activa (`sk-or-...`)
 
 ### Desarrollo local
-
 ```bash
 git clone https://github.com/AngelTroncoso/halo.git
 cd halo
 npm install
 ```
 
-Crea el archivo `.env.local` en la raíz del proyecto:
-
+Crea `.env.local`:
 ```env
 OPENROUTER_API_KEY=sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
@@ -202,45 +139,42 @@ OPENROUTER_API_KEY=sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```bash
 npm run dev
 ```
-
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
+Abre [http://localhost:3000](http://localhost:3000)
 
 ---
 
 ## 🚀 DESPLIEGUE EN VERCEL
 
 ```
-╔═══════════════════════════════════════════════════════╗
-║  PROTOCOLO DE DESPLIEGUE — SERVIDOR UNSC INFINITY     ║
-╚═══════════════════════════════════════════════════════╝
+╔══════════════════════════════════════════════════════╗
+║  PROTOCOLO DE DESPLIEGUE — SERVIDOR UNSC INFINITY   ║
+╚══════════════════════════════════════════════════════╝
 ```
 
-1. Sube el repositorio a GitHub (ya está en `AngelTroncoso/halo`).
-2. Entra a [vercel.com/new](https://vercel.com/new) e importa el repositorio.
-3. En **Settings → Environment Variables**, añade:
+1. Sube a GitHub (ya en `AngelTroncoso/halo`)
+2. Importa en [vercel.com/new](https://vercel.com/new)
+3. En **Settings → Environment Variables**:
    ```
    OPENROUTER_API_KEY = sk-or-v1-xxxxxxxx
    ```
-4. Haz clic en **Deploy**.
+4. **Deploy** — Vercel detecta Next.js automáticamente
 
-Cada `git push` a `main` dispara un redeploy automático. La única variable de entorno requerida es `OPENROUTER_API_KEY`.
+Cada `git push` a `main` redespliega automáticamente.
 
 ---
 
 ## 🔫 MODELOS 3D OPCIONALES (.GLB)
 
-La vista 3D funciona de inmediato con geometría primitiva integrada. Puedes reemplazarla con modelos `.glb` reales:
+La vista 3D funciona con geometría primitiva integrada. Para reemplazar con modelos reales:
 
-| Archivo | Ruta en el proyecto | Función |
-|---------|-------------------|---------|
-| `spartan.glb` | `public/models/spartan.glb` | Reemplaza la unidad Spartan geométrica |
-| `enemy.glb` | `public/models/enemy.glb` | Reemplaza cada objetivo Covenant Elite |
+| Archivo | Ruta | Función |
+|---|---|---|
+| `spartan.glb` | `public/models/spartan.glb` | Spartan con armadura real |
+| `enemy.glb` | `public/models/enemy.glb` | Covenant Elite real |
 
-**Fallback automático:** Cada modelo GLB está envuelto en `Suspense` + `ModelErrorBoundary`. Si el archivo no existe, falla al cargar o lanza cualquier error en tiempo de ejecución, la escena vuelve automáticamente a las primitivas geométricas — sin errores 404, sin pantallas en blanco, sin fallos de build.
+Fallback automático si los archivos no existen — sin errores, sin pantallas en blanco.
 
-**Normalización:** Los modelos se centran automáticamente con `Box3` y se escalan para que el Spartan mida ~3 unidades y cada enemigo ~2.5 unidades, posicionados sobre el suelo de la arena (`y=0`). Para mejores resultados, exporta tus modelos orientados hacia `+Z`, con la base de los pies en `y=0` y altura aproximada de 1 m antes de exportar.
-
-**Fuentes recomendadas:** Modelos gratuitos CC0 estilo Halo disponibles en [Sketchfab](https://sketchfab.com). Normaliza a ~1 m de altura en Blender antes de exportar como `.glb`.
+**Fuentes recomendadas:** [Sketchfab](https://sketchfab.com) — modelos CC0. Normaliza a ~1m de altura en Blender antes de exportar.
 
 ---
 
@@ -249,43 +183,58 @@ La vista 3D funciona de inmediato con geometría primitiva integrada. Puedes ree
 ```
 halo/
 ├── public/
-│   └── models/              # Modelos .glb opcionales (spartan.glb, enemy.glb)
+│   └── models/              # .glb opcionales
 └── src/
     ├── app/
     │   ├── api/
-    │   │   ├── benchmark/        # Benchmark sin streaming (fallback / reintento)
-    │   │   ├── stream/           # Endpoint SSE con streaming real
-    │   │   └── cortana-analysis/ # Auditoría IA — Cortana Intel Report
+    │   │   ├── benchmark/        # Benchmark sin streaming
+    │   │   ├── stream/           # SSE streaming real
+    │   │   ├── cortana-analysis/ # Auditoría IA automática
+    │   │   └── generate-mission/ # Generador de misiones IA
     │   ├── layout.tsx
-    │   └── page.tsx              # Página principal del cliente
+    │   └── page.tsx              # Página principal
     ├── components/
     │   ├── holomesa/
-    │   │   ├── HolomesaToggle.tsx    # Botón HUD TABLE / 3D COMBAT SIM
     │   │   ├── HolomesaView.tsx      # Canvas R3F principal
-    │   │   ├── TacticalArena.tsx     # Suelo, pilares, luces, partículas
-    │   │   ├── SpartanUnit.tsx       # Spartan de primitivas + animaciones
-    │   │   ├── EnemyTargets.tsx      # Enemigos Covenant + escudos
+    │   │   ├── TacticalArena.tsx     # Arena, luces, partículas
+    │   │   ├── SpartanUnit.tsx       # Spartan PBR + animaciones
+    │   │   ├── EnemyTargets.tsx      # Covenant + escudos
+    │   │   ├── CortanaHologram.tsx   # Holograma Cortana 3D
     │   │   ├── Projectile.tsx        # Proyectil animado
-    │   │   ├── HUDOverlay3D.tsx      # Métricas flotantes Html de Drei
-    │   │   ├── CameraController.tsx  # OrbitControls ORBIT / TACTICAL
-    │   │   ├── GltfSpartan.tsx       # Loader GLB Spartan (con fallback)
-    │   │   ├── GltfEnemy.tsx         # Loader GLB Enemigo (con fallback)
-    │   │   └── ModelErrorBoundary.tsx # ErrorBoundary para GLB
-    │   ├── BenchmarkCharts.tsx       # Gráficos comparativos (Recharts)
-    │   ├── ComparisonTable.tsx       # Tabla ordenable + Spartan Index
-    │   ├── KeyModal.tsx              # Modal BYOK
-    │   ├── MissionHistory.tsx        # Historial + exportación JSON/CSV
-    │   ├── ModelSelector.tsx         # Selector + presets de escuadrón
-    │   ├── ResultCard.tsx            # Tarjeta de resultado por modelo
-    │   ├── ScenarioPanel.tsx         # Panel de escenarios predefinidos/custom
-    │   └── TargetIndicator.tsx       # Kill-time HUD widget
+    │   │   ├── HUDOverlay3D.tsx      # Métricas flotantes
+    │   │   ├── CameraController.tsx  # ORBIT / TACTICAL
+    │   │   ├── ReplayViewer.tsx      # Replay cinematico
+    │   │   ├── GltfSpartan.tsx       # Loader GLB Spartan
+    │   │   ├── GltfEnemy.tsx         # Loader GLB Enemigo
+    │   │   └── ModelErrorBoundary.tsx
+    │   ├── HeroSection.tsx       # Hero full-viewport
+    │   ├── FeatureCards.tsx      # 6 tarjetas de capacidades
+    │   ├── Footer.tsx            # Footer épico UNSC
+    │   ├── BenchmarkCharts.tsx   # Gráficos Recharts
+    │   ├── ComparisonTable.tsx   # Tabla comparativa
+    │   ├── Contrarreloj.tsx      # Timer táctico
+    │   ├── GenerateMission.tsx   # Misión aleatoria
+    │   ├── KeyModal.tsx          # BYOK modal
+    │   ├── Leaderboard.tsx       # Hall of Fame
+    │   ├── MissionHistory.tsx    # Historial + exportación
+    │   ├── ModelSelector.tsx     # Selector + presets
+    │   ├── OnboardingTour.tsx    # Tour 3 pasos
+    │   ├── ResultCard.tsx        # Tarjeta por modelo
+    │   ├── SalaDeGuerra.tsx      # Modal replay 3D
+    │   ├── ScenarioPanel.tsx     # Panel de escenarios
+    │   ├── SpartanClassSelector.tsx # Clases SPARTAN
+    │   ├── AudioToggle.tsx       # Toggle audio
+    │   └── TargetIndicator.tsx   # Kill-time HUD
     ├── lib/
-    │   ├── models.ts        # Catálogo de modelos OpenRouter disponibles
-    │   ├── parser.ts        # Extractor de campos tácticos estructurados
-    │   ├── scenarios.ts     # Escenarios + oleadas + restricciones
-    │   └── scoring.ts       # Motor de puntuación + Spartan Index
+    │   ├── audioUnsc.ts      # Motor de audio UNSC
+    │   ├── leaderboard.ts    # Cálculo de ranking
+    │   ├── models.ts         # Catálogo de modelos
+    │   ├── parser.ts         # Parser bilingüe de campos
+    │   ├── scenarios.ts      # Escenarios + oleadas + restricciones
+    │   ├── scoring.ts        # Spartan Index + penalizaciones
+    │   └── spartanClasses.ts # Clases Spartan
     └── types/
-        └── index.ts         # Sistema de tipos completo — sin `any`
+        └── index.ts          # Sistema de tipos completo
 ```
 
 ---
@@ -293,13 +242,18 @@ halo/
 ## 🎖️ CRÉDITOS
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║  DESARROLLADO BAJO DIRECTIVA UNSC-INFINITY-7749                 ║
-║  Stack: Next.js · TypeScript · Tailwind · Three.js · Recharts   ║
-║  API: OpenRouter — acceso unificado a modelos frontier          ║
-║  Clasificación: PROYECTO SPARTAN — USO TÁCTICO AUTORIZADO       ║
-╚══════════════════════════════════════════════════════════════════╝
+╔══════════════════════════════════════════════════════════════════════════╗
+║  DESARROLLADO BAJO DIRECTIVA UNSC-INFINITY-7749                        ║
+║  Stack: Next.js 16 · TypeScript · Tailwind · Three.js R3F · Recharts  ║
+║  API: OpenRouter — acceso unificado a modelos frontier                 ║
+║  Inspirado en: Halo™ — Microsoft / 343 Industries                      ║
+║  Clasificación: PROYECTO SPARTAN — USO TÁCTICO AUTORIZADO              ║
+╚══════════════════════════════════════════════════════════════════════════╝
 ```
 
-> *"Termina la tarea."*
+> *"Termina la tarea."*  
 > — **John-117**, Jefe Maestro, SPARTAN-II
+
+---
+
+*Este proyecto no está afiliado con Microsoft ni 343 Industries. Halo™ es marca registrada de Microsoft Corporation.*
