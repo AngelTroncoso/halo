@@ -7,6 +7,7 @@ import ResultCard from '@/components/ResultCard';
 import ComparisonTable from '@/components/ComparisonTable';
 import BenchmarkCharts from '@/components/BenchmarkCharts';
 import MissionHistory from '@/components/MissionHistory';
+import Leaderboard from '@/components/Leaderboard';
 import KeyModal, { getSessionKey } from '@/components/KeyModal';
 import SpartanClassSelector from '@/components/SpartanClassSelector';
 import { SPARTAN_CLASSES, type SpartanClass } from '@/lib/spartanClasses';
@@ -16,6 +17,12 @@ const HolomesaView = dynamic(
   () => import('@/components/holomesa/HolomesaView'),
   { ssr: false, loading: () => null }
 );
+import { computeLeaderboard } from '@/lib/leaderboard';
+import AudioToggle from '@/components/AudioToggle';
+import GenerateMission from '@/components/GenerateMission';
+import SalaDeGuerra from '@/components/SalaDeGuerra';
+import Contrarreloj from '@/components/Contrarreloj';
+import { playMissionStart, playTTFT, playNeutralized, playMissionComplete, playCortanaActivate } from '@/lib/audioUnsc';
 import { PREDEFINED_SCENARIOS } from '@/lib/scenarios';
 import { parseTacticalFields } from '@/lib/parser';
 import { computeQualityScore, computeSpartanIndex } from '@/lib/scoring';
@@ -60,6 +67,8 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentRun, setCurrentRun] = useState<BenchmarkRun | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [topModel, setTopModel] = useState<string>('');
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [now, setNow] = useState('');
   const [historyCount, setHistoryCount] = useState(0);
@@ -72,6 +81,10 @@ export default function Home() {
   const [cortanaLoading, setCortanaLoading] = useState(false);
   const [cortanaTimestamp, setCortanaTimestamp] = useState<string | null>(null);
   const [retryLoading, setRetryLoading] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [timerEnabled, setTimerEnabled] = useState(false);
+  const [timerDuration, setTimerDuration] = useState(60);
+  const [timerExpired, setTimerExpired] = useState(false);
   const [spartanClass, setSpartanClass] = useState<SpartanClass['id']>('spartan-ii');
 
   const startTimesRef = useRef<Record<string, number>>({});
@@ -97,6 +110,8 @@ export default function Home() {
       if (raw) {
         const parsed = JSON.parse(raw) as BenchmarkRun[];
         setHistoryCount(parsed.length);
+        const lb = computeLeaderboard(parsed);
+        if (lb.length > 0) setTopModel(lb[0].callsign);
       }
     } catch {
       setHistoryCount(0);
@@ -224,6 +239,7 @@ export default function Home() {
                 ...prev,
                 [modelId]: { ...(prev[modelId] ?? emptyStreamState()), ttftMs: evt.ttft_ms, targetState: 'IMPACT' },
               }));
+              if (audioEnabled) playTTFT();
             } else if (evt.type === 'chunk') {
               waveResults[modelId] = { ...waveResults[modelId], text: (waveResults[modelId]?.text ?? '') + evt.text };
               setStreamStates((prev) => ({
@@ -292,6 +308,8 @@ export default function Home() {
     setIsLoading(true);
     setCurrentRun(null);
     setCortanaAnalysis(null);
+    setTimerExpired(false);
+    if (audioEnabled) playMissionStart();
 
     const waveHistoryPerModel: Array<[string, string][]> = selectedModels.map(() => []);
     const allWaveResults: Record<string, WaveResult[]> = {};
@@ -414,6 +432,7 @@ export default function Home() {
       };
 
       setCurrentRun(run);
+      if (audioEnabled) playMissionComplete();
 
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -483,6 +502,7 @@ export default function Home() {
     if (!targetRun || cortanaLoading) return;
     setCortanaLoading(true);
     setCortanaAnalysis(null);
+    if (audioEnabled) playCortanaActivate();
 
     try {
       const response = await fetch('/api/cortana-analysis', {
@@ -630,6 +650,18 @@ export default function Home() {
               </button>
 
               <button
+                onClick={() => setShowLeaderboard((v) => !v)}
+                className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
+                style={{
+                  borderColor: '#fbbf24',
+                  color: '#fbbf24',
+                  background: 'rgba(251,191,36,0.08)',
+                }}
+              >
+                🏆 RANKING
+              </button>
+
+              <button
                 onClick={() => setShowHistory((v) => !v)}
                 className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
                 style={{
@@ -640,6 +672,18 @@ export default function Home() {
               >
                 MISSION HISTORY
               </button>
+              <button
+                onClick={() => setShowLeaderboard(true)}
+                className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
+                style={{
+                  borderColor: '#fbbf24',
+                  color: '#fbbf24',
+                  background: 'rgba(251,191,36,0.08)',
+                }}
+              >
+                🏆 RANKING
+              </button>
+              <AudioToggle enabled={audioEnabled} onToggle={setAudioEnabled} />
             </div>
           </div>
 
@@ -702,6 +746,15 @@ export default function Home() {
               />
             </div>
 
+            <Contrarreloj
+              enabled={timerEnabled}
+              duration={timerDuration}
+              running={isLoading}
+              onExpire={() => { setTimerExpired(true); setIsLoading(false); }}
+              onToggle={setTimerEnabled}
+              onDurationChange={setTimerDuration}
+            />
+            <GenerateMission onGenerated={(p: string) => { setSelectedScenario(null); setCustomScenario(p); }} />
             <button
               onClick={executeMission}
               disabled={!canExecute || isLoading}
@@ -1027,6 +1080,7 @@ export default function Home() {
             )}
           </div>
         </div>
+        <SalaDeGuerra />
       </main>
 
       {/* ═══ 3D COMBAT SIM — always visible below dashboard ═══ */}
@@ -1055,6 +1109,9 @@ export default function Home() {
       </section>
 
       {/* History Modal */}
+      {showLeaderboard && (
+        <Leaderboard onClose={() => setShowLeaderboard(false)} />
+      )}
       {showHistory && (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center p-6 pt-16"
