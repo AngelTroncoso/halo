@@ -216,6 +216,7 @@ export default function HolomesaView({
           linkStatus={selectedResult?.linkStatus ?? null}
           showAlert={showAlert}
           waveCompleteMsg={waveCompleteMsg}
+          enemyCount={enemyStates.filter((s) => s === 'ACTIVE' || s === 'IMPACTED').length}
         />
         <CameraController mode={cameraMode} />
       </Canvas>

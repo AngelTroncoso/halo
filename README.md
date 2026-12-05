@@ -157,6 +157,23 @@ No new server-side environment variables were added in v3; the only required var
 
 ---
 
+## 3D Models (Optional GLB)
+
+The 3D Combat Sim view works out of the box using built-in geometric primitives. You can optionally replace them with real GLB models:
+
+| File | Path | Purpose |
+|------|------|---------|
+| `spartan.glb` | `public/models/spartan.glb` | Replaces the geometric Spartan unit |
+| `enemy.glb` | `public/models/enemy.glb` | Replaces each Covenant Elite target |
+
+**How the fallback works:** Each model is wrapped in a React `Suspense` + `ModelErrorBoundary`. If the GLB file is absent, fails to load, or causes any runtime error, the scene automatically falls back to the built-in geometric primitives — no 404 errors, no blank screens, no build failures.
+
+**Normalizing your models:** Models are auto-centered using `Box3` and scaled so the Spartan stands ~3 units tall and each enemy ~2.5 units tall, placed at y=0 on the arena floor. For best results, export your models already oriented facing +Z, with the bottom of the feet at y=0 and a height close to 1 m before export.
+
+**Recommended sources:** Free CC0 Halo-style models are available on [Sketchfab](https://sketchfab.com) under Creative Commons licenses. After download, normalize to ~1 m height in Blender before exporting as `.glb`.
+
+---
+
 ## Project structure
 
 ```

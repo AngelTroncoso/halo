@@ -17,8 +17,8 @@ export default function CameraController({ mode }: CameraControllerProps) {
 
   useEffect(() => {
     if (mode === 'TACTICAL') {
-      camera.position.set(0, 20, 0.1);
-      camera.lookAt(0, 0, 0);
+      camera.position.set(0, 16, 4);
+      camera.lookAt(0, 0, -2);
     } else {
       camera.position.set(0, 8, 14);
       camera.lookAt(0, 1, 0);
@@ -30,12 +30,12 @@ export default function CameraController({ mode }: CameraControllerProps) {
     <OrbitControls
       ref={controlsRef}
       enablePan={false}
-      minDistance={6}
-      maxDistance={25}
+      minDistance={mode === 'TACTICAL' ? 8 : 6}
+      maxDistance={mode === 'TACTICAL' ? 22 : 25}
       minPolarAngle={Math.PI / 6}
       maxPolarAngle={Math.PI / 2.2}
       enableRotate={mode !== 'TACTICAL'}
-      enableZoom={mode !== 'TACTICAL'}
+      enableZoom={true}
       target={new THREE.Vector3(0, 1, 0)}
     />
   );
