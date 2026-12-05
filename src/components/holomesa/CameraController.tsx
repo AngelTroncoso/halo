@@ -17,11 +17,12 @@ export default function CameraController({ mode }: CameraControllerProps) {
 
   useEffect(() => {
     if (mode === 'TACTICAL') {
-      camera.position.set(0, 16, 4);
-      camera.lookAt(0, 0, -2);
+      camera.position.set(0, 18, 3);
+      camera.lookAt(0, 0, -1);
     } else {
-      camera.position.set(0, 8, 14);
-      camera.lookAt(0, 1, 0);
+      // ORBIT: close enough to see Spartan large
+      camera.position.set(0, 4, 9);
+      camera.lookAt(0, 2, 0);
     }
     controlsRef.current?.update();
   }, [mode, camera]);
@@ -30,13 +31,13 @@ export default function CameraController({ mode }: CameraControllerProps) {
     <OrbitControls
       ref={controlsRef}
       enablePan={false}
-      minDistance={mode === 'TACTICAL' ? 8 : 6}
-      maxDistance={mode === 'TACTICAL' ? 22 : 25}
-      minPolarAngle={Math.PI / 6}
-      maxPolarAngle={Math.PI / 2.2}
+      minDistance={mode === 'TACTICAL' ? 8 : 4}
+      maxDistance={mode === 'TACTICAL' ? 22 : 18}
+      minPolarAngle={Math.PI / 8}
+      maxPolarAngle={Math.PI / 2.1}
       enableRotate={mode !== 'TACTICAL'}
       enableZoom={true}
-      target={new THREE.Vector3(0, 1, 0)}
+      target={new THREE.Vector3(0, 2, 0)}
     />
   );
 }

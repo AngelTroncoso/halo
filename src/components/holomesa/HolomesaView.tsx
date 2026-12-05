@@ -142,7 +142,7 @@ export default function HolomesaView({
   if (!webGLSupported) return <WebGLFallback />;
 
   return (
-    <div className="relative w-full" style={{ height: 560 }}>
+    <div className="relative w-full" style={{ height: 'min(78vh, 740px)' }}>
       {/* Controls bar */}
       <div className="absolute top-2 right-2 z-10 flex gap-2">
         {/* Camera mode toggle */}
@@ -190,8 +190,9 @@ export default function HolomesaView({
 
       <Canvas
         shadows
-        camera={{ position: [0, 8, 14], fov: 60 }}
-        style={{ background: '#0a0f1a', borderRadius: 8, border: '1px solid #00d4ff22' }}
+        camera={{ position: [0, 4, 9], fov: 52 }}
+        style={{ background: '#070d1a', borderRadius: 8, border: '1px solid #00d4ff22' }}
+        className="w-full"
         gl={{ antialias: true }}
       >
         <TacticalArena />

@@ -84,7 +84,7 @@ function EnemyPrimitive({ position, state, waveLabel, shieldStatus }: EnemyProps
   const hpColor = hpPercent > 60 ? '#8b5cf6' : hpPercent > 30 ? '#f59e0b' : '#ef4444';
 
   return (
-    <group ref={groupRef} position={localPos}>
+    <group ref={groupRef} position={localPos} scale={[1.4, 1.4, 1.4]}>
       {/* Body — Covenant Elite */}
       <mesh ref={bodyRef} position={[0, 1.2, 0]} castShadow>
         <capsuleGeometry args={[0.3, 1.4, 4, 8]} />

@@ -30,7 +30,7 @@ function SpartanPrimitive({ animState, onFireComplete }: SpartanUnitProps) {
       if (rightArmRef.current) rightArmRef.current.rotation.x = 0;
       if (bodyRef.current) {
         const mat = bodyRef.current.material as THREE.MeshStandardMaterial;
-        mat.emissiveIntensity = 0.05 + Math.sin(t * 2) * 0.02;
+        mat.emissiveIntensity = 0.4 + Math.sin(t * 2) * 0.02;
       }
     }
 
@@ -95,54 +95,55 @@ function SpartanPrimitive({ animState, onFireComplete }: SpartanUnitProps) {
 
   return (
     <group ref={groupRef} position={[0, 0, 4]}>
+      <group scale={[2.2, 2.2, 2.2]}>
       {/* Legs */}
       <mesh position={[-0.25, 0.6, 0]} castShadow>
         <capsuleGeometry args={[0.18, 0.8, 4, 8]} />
-        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.05} />
+        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.075} />
       </mesh>
       <mesh position={[0.25, 0.6, 0]} castShadow>
         <capsuleGeometry args={[0.18, 0.8, 4, 8]} />
-        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.05} />
+        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.075} />
       </mesh>
 
       {/* Torso */}
       <mesh ref={bodyRef} position={[0, 1.7, 0]} castShadow>
         <boxGeometry args={[0.9, 1.0, 0.55]} />
-        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.05} />
+        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.4} />
       </mesh>
 
       {/* Chest plate detail */}
       <mesh position={[0, 1.75, 0.28]}>
         <boxGeometry args={[0.65, 0.6, 0.05]} />
-        <meshStandardMaterial color="#1a2e10" roughness={0.3} metalness={0.95} emissive="#00ff88" emissiveIntensity={0.12} />
+        <meshStandardMaterial color="#1a2e10" roughness={0.3} metalness={0.95} emissive="#00ff88" emissiveIntensity={0.18} />
       </mesh>
 
       {/* Shoulder pads */}
       <mesh position={[-0.65, 2.0, 0]} castShadow>
         <boxGeometry args={[0.35, 0.25, 0.6]} />
-        <meshStandardMaterial color="#1a2e10" roughness={0.3} metalness={0.95} emissive="#00ff88" emissiveIntensity={0.12} />
+        <meshStandardMaterial color="#1a2e10" roughness={0.3} metalness={0.95} emissive="#00ff88" emissiveIntensity={0.18} />
       </mesh>
       <mesh position={[0.65, 2.0, 0]} castShadow>
         <boxGeometry args={[0.35, 0.25, 0.6]} />
-        <meshStandardMaterial color="#1a2e10" roughness={0.3} metalness={0.95} emissive="#00ff88" emissiveIntensity={0.12} />
+        <meshStandardMaterial color="#1a2e10" roughness={0.3} metalness={0.95} emissive="#00ff88" emissiveIntensity={0.18} />
       </mesh>
 
       {/* Left arm */}
       <mesh position={[-0.65, 1.55, 0]} castShadow>
         <capsuleGeometry args={[0.14, 0.7, 4, 8]} />
-        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.05} />
+        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.075} />
       </mesh>
 
       {/* Right arm (raising for aim) */}
       <mesh ref={rightArmRef} position={[0.65, 1.55, 0]} castShadow>
         <capsuleGeometry args={[0.14, 0.7, 4, 8]} />
-        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.05} />
+        <meshStandardMaterial color="#2d4a1e" roughness={0.45} metalness={0.85} emissive="#1a3a10" emissiveIntensity={0.075} />
       </mesh>
 
       {/* Helmet */}
       <mesh position={[0, 2.55, 0]} castShadow>
         <sphereGeometry args={[0.38, 12, 10]} />
-        <meshStandardMaterial color="#243d18" roughness={0.35} metalness={0.9} emissive="#102208" emissiveIntensity={0.05} />
+        <meshStandardMaterial color="#243d18" roughness={0.35} metalness={0.9} emissive="#102208" emissiveIntensity={0.075} />
       </mesh>
 
       {/* Visor — amber/gold MeshPhysicalMaterial */}
@@ -155,11 +156,12 @@ function SpartanPrimitive({ animState, onFireComplete }: SpartanUnitProps) {
           transmission={0.3}
           thickness={0.5}
           emissive="#ff7700"
-          emissiveIntensity={1.2}
+          emissiveIntensity={2.5}
           transparent
           opacity={0.92}
         />
       </mesh>
+      </group>
     </group>
   );
 }
