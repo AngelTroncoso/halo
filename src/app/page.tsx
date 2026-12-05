@@ -8,6 +8,8 @@ import ComparisonTable from '@/components/ComparisonTable';
 import BenchmarkCharts from '@/components/BenchmarkCharts';
 import MissionHistory from '@/components/MissionHistory';
 import KeyModal, { getSessionKey } from '@/components/KeyModal';
+import SpartanClassSelector from '@/components/SpartanClassSelector';
+import { SPARTAN_CLASSES, type SpartanClass } from '@/lib/spartanClasses';
 import dynamic from 'next/dynamic';
 import OnboardingTour from '@/components/OnboardingTour';
 const HolomesaView = dynamic(
@@ -70,6 +72,7 @@ export default function Home() {
   const [cortanaLoading, setCortanaLoading] = useState(false);
   const [cortanaTimestamp, setCortanaTimestamp] = useState<string | null>(null);
   const [retryLoading, setRetryLoading] = useState(false);
+  const [spartanClass, setSpartanClass] = useState<SpartanClass['id']>('spartan-ii');
 
   const startTimesRef = useRef<Record<string, number>>({});
 
@@ -129,7 +132,8 @@ export default function Home() {
       wavePrompt: string,
       modelIds: string[],
       waveHistoryPerModel: Array<[string, string][]>,
-      onWaveDone: (waveResults: Record<string, { text: string; ttft: number | null; total: number; promptTokens: number; completionTokens: number; cost: number | null }>) => void
+      onWaveDone: (waveResults: Record<string, { text: string; ttft: number | null; total: number; promptTokens: number; completionTokens: number; cost: number | null }>) => void,
+      dynamicSystemPrompt: string
     ) => {
       const initial: Record<string, ModelStreamState> = {};
       const starts: Record<string, number> = {};
@@ -151,7 +155,7 @@ export default function Home() {
         body: JSON.stringify({
           models: modelIds,
           scenario: wavePrompt,
-          systemPrompt: SYSTEM_PROMPT,
+          systemPrompt: dynamicSystemPrompt,
           waveHistory: waveHistoryMatrix.map((pairs) =>
             pairs.map(([u, a]) => [u, a])
           ),
@@ -295,6 +299,9 @@ export default function Home() {
 
     const wavesToRun = scenarioDef ? 3 : 1;
 
+    const activeSpartanClass = SPARTAN_CLASSES.find(c => c.id === spartanClass)!
+    const dynamicSystemPrompt = SYSTEM_PROMPT + '\n\n' + activeSpartanClass.promptBonus
+
     try {
       for (let waveIdx = 0; waveIdx < wavesToRun; waveIdx++) {
         setCurrentWave(waveIdx);
@@ -333,7 +340,7 @@ export default function Home() {
               ];
             }
             resolve();
-          }).catch(reject);
+          }, dynamicSystemPrompt).catch(reject);
         });
       }
 
@@ -673,6 +680,13 @@ export default function Home() {
               className="rounded border p-4"
               style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
             >
+              <SpartanClassSelector selected={spartanClass} onChange={setSpartanClass} />
+            </div>
+
+            <div
+              className="rounded border p-4"
+              style={{ background: 'var(--color-surface)', borderColor: '#1e3a5f', boxShadow: 'var(--hud-glow)' }}
+            >
               <ModelSelector selected={selectedModels} onChange={setSelectedModels} />
             </div>
 
@@ -704,6 +718,16 @@ export default function Home() {
                 ? `WAVE ${currentWave + 1}/${totalWaves} IN PROGRESS...`
                 : '[ EXECUTE MISSION ]'}
             </button>
+
+            {/* Active Spartan class badge */}
+            {(() => {
+              const sc = SPARTAN_CLASSES.find(c => c.id === spartanClass)!
+              return (
+                <div className="font-mono text-xs text-center tracking-widest" style={{ color: sc.color }}>
+                  [{sc.name} — {sc.codename}]
+                </div>
+              )
+            })()}
 
             {!canExecute && !isLoading && (
               <p className="font-mono text-xs text-center" style={{ color: '#4b5563' }}>
@@ -1025,6 +1049,7 @@ export default function Home() {
             selectedModelId={holomesaModelId || (currentRun?.results[0]?.modelId ?? '')}
             onModelSelect={setHolomesaModelId}
             isCortanaSpeaking={cortanaLoading}
+            spartanArmorColor={SPARTAN_CLASSES.find(c => c.id === spartanClass)?.armorColor}
           />
         </div>
       </section>

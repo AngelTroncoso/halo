@@ -18,6 +18,7 @@ interface HolomesaViewProps {
   selectedModelId: string;
   onModelSelect: (id: string) => void;
   isCortanaSpeaking: boolean;
+  spartanArmorColor?: string;
 }
 
 function WebGLFallback() {
@@ -40,6 +41,7 @@ export default function HolomesaView({
   selectedModelId,
   onModelSelect,
   isCortanaSpeaking,
+  spartanArmorColor = '#2d4a1e',
 }: HolomesaViewProps) {
   const [webGLSupported, setWebGLSupported] = useState(true);
   const [cameraMode, setCameraMode] = useState<CameraMode>('ORBIT');
@@ -165,6 +167,7 @@ export default function HolomesaView({
           <SpartanUnit
             animState={spartanAnim}
             onFireComplete={() => setProjectileActive(false)}
+            armorColor={spartanArmorColor}
           />
           <EnemyTargets
             waveStates={enemyStates}
