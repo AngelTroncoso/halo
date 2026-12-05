@@ -57,22 +57,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     })
     .join('\n\n');
 
-  const cortanaPrompt = `You are CORTANA, the most advanced AI in the UNSC arsenal. You have been asked to audit and compare the tactical decisions made by ${(modelResults as ModelSummary[]).length} AI units responding to the following scenario.
+  const cortanaPrompt = `Eres CORTANA, la inteligencia artificial más avanzada del arsenal UNSC. Se te ha solicitado auditar y comparar las decisiones tácticas tomadas por ${(modelResults as ModelSummary[]).length} unidades de IA en respuesta al siguiente escenario.
 
-SCENARIO: ${scenarioName}
-MISSION BRIEF: ${scenarioPrompt.slice(0, 300)}
+ESCENARIO: ${scenarioName}
+INFORME DE MISIÓN: ${scenarioPrompt.slice(0, 300)}
 
-TACTICAL RESPONSES FROM ALL UNITS:
+RESPUESTAS TÁCTICAS DE TODAS LAS UNIDADES:
 ${summaries}
 
-Your task:
-1. Identify which unit made the BEST tactical decision and explain why.
-2. Identify any HALLUCINATIONS or tactical errors (contradictions, unavailable resources, unrealistic suggestions).
-3. Identify INCONSISTENCIES between units' recommendations.
-4. Crown the TACTICAL MVP with justification.
-5. Provide an overall THREAT ASSESSMENT quality rating (EXCELLENT / ACCEPTABLE / COMPROMISED) for each unit.
+Tu tarea:
+1. Identifica qué unidad tomó la MEJOR decisión táctica y explica por qué.
+2. Identifica ALUCINACIONES o errores tácticos (contradicciones, recursos no disponibles, sugerencias irreales).
+3. Identifica INCONSISTENCIAS entre las recomendaciones de las unidades.
+4. Corona al MVP TÁCTICO con justificación.
+5. Proporciona una calificación general de CALIDAD DE EVALUACIÓN DE AMENAZA (EXCELENTE / ACEPTABLE / COMPROMETIDA) para cada unidad.
 
-Format your response as a structured CORTANA INTEL REPORT with clear sections. Use Spartan tactical language. Be direct and specific.`;
+Redacta tu respuesta como un INFORME DE INTELIGENCIA CORTANA estructurado con secciones claras. Usa lenguaje táctico Spartan. Sé directa y específica. Responde COMPLETAMENTE EN ESPAÑOL.`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -89,7 +89,7 @@ Format your response as a structured CORTANA INTEL REPORT with clear sections. U
           {
             role: 'system',
             content:
-              'You are CORTANA, the UNSC tactical AI. You speak in a precise, analytical, slightly sardonic tone. You are brilliant, direct, and always accurate.',
+              'Eres CORTANA, la IA táctica del UNSC. Hablas en tono preciso, analítico y ligeramente sarcástico. Eres brillante, directa y siempre exacta. Respondes SIEMPRE en español, usando terminología táctica Spartan.',
           },
           { role: 'user', content: cortanaPrompt },
         ],

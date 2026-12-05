@@ -28,7 +28,7 @@ import type {
 
 const STORAGE_KEY = 'spartan_benchmark_history';
 const SYSTEM_PROMPT =
-  'You are a Spartan tactical AI assistant in the Halo universe. You receive combat situation reports and must respond with structured tactical analysis. Always include exactly these labeled fields in your response: THREAT PRIORITY (1-10 scale), RECOMMENDED WEAPON/ACTION (specific recommendation), COVER PROTOCOL (defensive positioning), CONFIDENCE LEVEL (percentage). Be concise but thorough. Format each field on its own line.';
+  'Eres una IA táctica Spartan del universo Halo al servicio del UNSC. Recibes informes de situaciones de combate y debes responder con análisis táctico estructurado EN ESPAÑOL. Incluye SIEMPRE exactamente estos campos etiquetados en tu respuesta: PRIORIDAD DE AMENAZA (escala 1-10), ARMA/ACCIÓN RECOMENDADA (recomendación específica), PROTOCOLO DE COBERTURA (posicionamiento defensivo), NIVEL DE CONFIANZA (porcentaje). Sé conciso pero completo. Formatea cada campo en su propia línea.';
 
 function generateId(): string {
   return `run_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
@@ -202,7 +202,7 @@ export default function Home() {
       try {
         while (true) {
           const { done, value } = await reader.read();
-          if (done) break;
+          if (done) { buffer += decoder.decode(new Uint8Array(), { stream: false }); break; }
           buffer += decoder.decode(value, { stream: true });
 
           const lines = buffer.split('\n');
@@ -269,7 +269,22 @@ export default function Home() {
             }
           }
         }
-      } finally {
+      // Flush any remaining SSE data left in buffer after stream ends
+      if (buffer.trim()) {
+        for (const line of buffer.split('\n')) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim();
+          if (!raw) continue;
+          try {
+            const evt2 = JSON.parse(raw) as SseEvent;
+            const mid = evt2.modelId;
+            if (mid && evt2.type === 'done') {
+              waveResults[mid] = { ...waveResults[mid], total: evt2.totalMs, promptTokens: evt2.promptTokens, completionTokens: evt2.completionTokens, cost: evt2.cost };
+            }
+          } catch { /* ignore */ }
+        }
+      }
+            } finally {
         clearInterval(tickInterval);
       }
 

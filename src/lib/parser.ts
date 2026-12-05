@@ -9,25 +9,36 @@ function cleanLabel(text: string): string {
 export function parseTacticalFields(text: string): TacticalFields {
   const clean = cleanLabel(text);
 
-  const threatMatch = clean.match(/THREAT\s+PRIORITY[:\s]+(\d+(?:\.\d+)?)/i);
+  // Match English: THREAT PRIORITY or Spanish: PRIORIDAD DE AMENAZA
+  const threatMatch = clean.match(
+    /(?:THREAT\s+PRIORITY|PRIORIDAD\s+DE\s+AMENAZA)[:\s]+(\d+(?:\.\d+)?)/i
+  );
   let threatPriority: number | null = null;
   if (threatMatch) {
     const val = parseFloat(threatMatch[1]);
     threatPriority = Math.min(10, Math.max(1, Math.round(val)));
   }
 
-  // Match "RECOMMENDED WEAPON/ACTION:" or "RECOMMENDED WEAPON:" or "RECOMMENDED ACTION:"
-  const weaponMatch = clean.match(/RECOMMENDED\s+(?:WEAPON(?:\s*\/\s*ACTION)?|ACTION)[:\s]+(.+)/i);
+  // Match English: RECOMMENDED WEAPON/ACTION or Spanish: ARMA/ACCIÓN RECOMENDADA
+  const weaponMatch = clean.match(
+    /(?:RECOMMENDED\s+(?:WEAPON(?:\s*\/\s*ACTION)?|ACTION)|ARMA(?:\s*\/\s*ACCI[OÓ]N)?\s+RECOMENDADA?)[:\s]+(.+)/i
+  );
   const recommendedWeapon: string | null = weaponMatch
     ? weaponMatch[1].replace(/\*+/g, '').trim()
     : null;
 
-  const coverMatch = clean.match(/COVER\s+PROTOCOL[:\s]+(.+)/i);
+  // Match English: COVER PROTOCOL or Spanish: PROTOCOLO DE COBERTURA
+  const coverMatch = clean.match(
+    /(?:COVER\s+PROTOCOL|PROTOCOLO\s+DE\s+COBERTURA)[:\s]+(.+)/i
+  );
   const coverProtocol: string | null = coverMatch
     ? coverMatch[1].replace(/\*+/g, '').trim()
     : null;
 
-  const confidenceMatch = clean.match(/CONFIDENCE\s+LEVEL[:\s]+(\d+(?:\.\d+)?)\s*%?/i);
+  // Match English: CONFIDENCE LEVEL or Spanish: NIVEL DE CONFIANZA
+  const confidenceMatch = clean.match(
+    /(?:CONFIDENCE\s+LEVEL|NIVEL\s+DE\s+CONFIANZA)[:\s]+(\d+(?:\.\d+)?)\s*%?/i
+  );
   let confidenceLevel: number | null = null;
   if (confidenceMatch) {
     const val = parseFloat(confidenceMatch[1]);
