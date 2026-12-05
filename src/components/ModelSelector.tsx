@@ -83,17 +83,17 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-mono text-sm tracking-widest" style={{ color: 'var(--color-accent)' }}>
-          SELECT UNITS
+          SELECCIONAR UNIDADES
         </h2>
         <span className="font-mono text-sm" style={{ color: countColor }}>
-          {count} / 6 UNITS SELECTED
+          {count} / 6 UNIDADES SELECCIONADAS
         </span>
       </div>
 
       {/* Squad presets */}
       <div>
         <div className="font-mono text-xs mb-2" style={{ color: '#6b7280' }}>
-          SQUADRON PRESETS
+          PREAJUSTES DE ESCUADRÓN
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           {SQUAD_PRESETS.map((preset) => (
@@ -118,7 +118,7 @@ export default function ModelSelector({ selected, onChange }: ModelSelectorProps
           className="text-xs font-mono px-2 py-1 rounded border"
           style={{ color: 'var(--color-warn)', borderColor: 'var(--color-warn)', background: 'rgba(245,158,11,0.1)' }}
         >
-          MAX 6 UNITS
+          MÁX. 6 UNIDADES
         </div>
       )}
 

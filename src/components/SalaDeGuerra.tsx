@@ -4,6 +4,18 @@ import type { BenchmarkRun } from '@/types';
 
 const STORAGE_KEY = 'spartan_benchmark_history';
 
+const NAME_MAP: Record<string, string> = {
+  'AMBUSH: Energy Shield Corridor': 'EMBOSCADA: Corredor de Escudos',
+  'PERIMETER DEFENSE: Swarm + Sniper': 'DEFENSA PERIMETRAL: Enjambre + Francotirador',
+  'EXTRACTION: Heavy Fire Zone': 'EXTRACCIÓN: Zona de Fuego Intenso',
+  'INFILTRATION: Covenant Command Post': 'INFILTRACIÓN: Puesto de Mando',
+  'Custom Scenario': 'Escenario Personalizado',
+};
+
+function localizedName(name: string): string {
+  return NAME_MAP[name] ?? name;
+}
+
 function siColor(si: number): string {
   if (si >= 70) return '#fbbf24';
   if (si >= 50) return '#00d4ff';
@@ -61,7 +73,7 @@ export default function SalaDeGuerra() {
               }}
             >
               <div className="font-mono text-xs tracking-widest mb-1" style={{ color: '#00d4ff' }}>
-                {run.scenarioName.slice(0, 28)}
+                {localizedName(run.scenarioName).slice(0, 28)}
               </div>
               <div className="font-mono text-xs mb-2" style={{ color: '#6b7280' }}>
                 {date}

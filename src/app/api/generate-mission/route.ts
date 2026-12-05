@@ -15,7 +15,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const systemPrompt = `Eres el generador de misiones del UNSC. Crea un escenario táctico de combate único para Spartans, inspirado en el universo Halo. 
 El escenario debe incluir: tipo de misión, entorno, enemigos específicos (con cantidades), armamento disponible (máximo 3 items) y una restricción de tiempo.
 Termina siempre con exactamente esta instrucción: "Analiza la amenaza y proporciona: PRIORIDAD DE AMENAZA (1-10), ARMA/ACCIÓN RECOMENDADA, PROTOCOLO DE COBERTURA y NIVEL DE CONFIANZA (%). Responde en formato táctico estructurado con exactamente esos campos etiquetados."
-Responde SOLO con el prompt de misión, sin explicaciones adicionales. Máximo 150 palabras. En español.`;
+Responde SOLO con el prompt de misión, sin explicaciones adicionales. Máximo 150 palabras. En español.
+Responde ÚNICAMENTE en español. No uses ningún otro idioma ni caracteres especiales fuera del español estándar.`;
 
   try {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -27,13 +28,14 @@ Responde SOLO con el prompt de misión, sin explicaciones adicionales. Máximo 1
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemma-4-31b-it',
+        model: 'openai/gpt-4o-mini',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: 'Genera una misión táctica única y sorprendente.' },
         ],
         stream: false,
         max_tokens: 300,
+        temperature: 0.8,
       }),
     });
 

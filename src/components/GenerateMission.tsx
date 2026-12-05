@@ -95,8 +95,13 @@ export default function GenerateMission({ onGenerated }: GenerateMissionProps) {
           });
           if (res.ok) {
             const data = (await res.json()) as { prompt: string };
-            onGenerated(data.prompt);
-            return;
+            const prompt = data.prompt ?? '';
+            // Validate: reject if too short or contains non-Latin characters
+            const hasNonLatin = /[^\u0000-\u024F\u1E00-\u1EFF\s]/.test(prompt);
+            if (!hasNonLatin && prompt.length >= 100) {
+              onGenerated(prompt);
+              return;
+            }
           }
         } catch { /* fall through to procedural */ }
       }

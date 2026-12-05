@@ -212,11 +212,14 @@ export default function Home() {
       try {
         while (true) {
           const { done, value } = await reader.read();
-          if (done) { buffer += decoder.decode(new Uint8Array(), { stream: false }); break; }
-          buffer += decoder.decode(value, { stream: true });
-
+          if (value) {
+            buffer += decoder.decode(value, { stream: !done });
+          }
+          if (done && buffer.trim()) {
+            // flush remaining buffer — all lines including final done event
+          }
           const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
+          buffer = done ? '' : (lines.pop() ?? '');
 
           for (const line of lines) {
             if (!line.startsWith('data: ')) continue;
@@ -279,20 +282,8 @@ export default function Home() {
               }));
             }
           }
-        }
-        if (buffer.trim()) {
-          for (const line of buffer.split('\n')) {
-            if (!line.startsWith('data: ')) continue;
-            const raw = line.slice(6).trim();
-            if (!raw) continue;
-            try {
-              const evt2 = JSON.parse(raw) as SseEvent;
-              const mid = evt2.modelId;
-              if (mid && evt2.type === 'done') {
-                waveResults[mid] = { ...waveResults[mid], total: evt2.totalMs, promptTokens: evt2.promptTokens, completionTokens: evt2.completionTokens, cost: evt2.cost };
-              }
-            } catch { /* ignore */ }
-          }
+
+          if (done) break;
         }
       } finally {
         clearInterval(tickInterval);
@@ -671,17 +662,6 @@ export default function Home() {
                 }}
               >
                 MISSION HISTORY
-              </button>
-              <button
-                onClick={() => setShowLeaderboard(true)}
-                className="font-mono text-xs px-3 py-1.5 rounded border hover:opacity-80 transition-opacity"
-                style={{
-                  borderColor: '#fbbf24',
-                  color: '#fbbf24',
-                  background: 'rgba(251,191,36,0.08)',
-                }}
-              >
-                🏆 RANKING
               </button>
               <AudioToggle enabled={audioEnabled} onToggle={setAudioEnabled} />
             </div>
